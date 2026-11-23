@@ -1,14 +1,19 @@
-import express from "express";
+
 import cors from "cors";
 import dotenv from "dotenv";
-import router from "./routes/index.js";
-import sequelize from "./config/data.base.js";
+import 'dotenv/config';
+import express from 'express';
+import connectDB from './db/connection.js';
+
+const app = express();
+await connectDB();
+app.listen(3000, () => console.log('Servidor en el puerto 3000'));
 
 dotenv.config();
 
 const PORT  =   process.env.PORT || process.env.APP_PORT || 3000; //*  Docker define PORT=3000 (mapeado a 3003); en local se usa APP_PORT
 
-const app   =   express();
+
 
     //! Librerias de Express
 //* Middlewares
