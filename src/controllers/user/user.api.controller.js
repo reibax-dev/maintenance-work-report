@@ -1,5 +1,6 @@
 
 
+import mongoose from "mongoose";
 import userRepository from "../../repository/user.repository.js";
 
 
@@ -32,9 +33,12 @@ const getAll    = async (req, res) => {
 
 //? DATO INDIVIDUAL
 
-const getById   = async (req, res) => {
-    const id    = parseInt(req.params.id, 10);
-    const user  = await userRepository.getById(id)
+const getById       = async (req, res) => {
+    const { id }    = req.params;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+    }
+    const user      = await userRepository.getById(id)
     if (!user) {
         return res.status(404).json({ error: "User Not Found" }); 
     }
@@ -45,9 +49,12 @@ const getById   = async (req, res) => {
 
 //? CAMBIA TODO EL DATO
 
-const update    = async (req, res) => {
-    const id    = parseInt(req.params.id, 10);
-    const user  = await userRepository.update(id, req.body)
+const update        = async (req, res) => {
+    const { id }    = req.params;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+    }
+    const user      = await userRepository.update(id, req.body)
     if (!user) {
         return res.status(404).json({ error: "User Not Found" }); 
     }
@@ -56,9 +63,12 @@ const update    = async (req, res) => {
 
 //? CAMBIA PARTE DEL DATO
 
-const modify    = async (req, res) => {
-    const id    = parseInt(req.params.id, 10);
-    const user  = await userRepository.modify(id, req.body)
+const modify        = async (req, res) => {
+    const { id }    = req.params;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+    }
+    const user      = await userRepository.modify(id, req.body)
     if (!user) {
         return res.status(404).json({ error: "User Not Found" });
     }
@@ -69,9 +79,12 @@ const modify    = async (req, res) => {
 
 //? BAJA DEL DATO ( memory.md: se desactiva, no se borra )
 
-const remove = async (req, res) => {
-    const id = parseInt(req.params.id, 10);
-    const user = await userRepository.remove(id);
+const remove        = async (req, res) => {
+    const { id }    = req.params;
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        return res.status(400).json({ error: "Invalid user ID" });
+    }
+    const user      = await userRepository.remove(id);
     if (!user) {
         return res.status(404).json({ error: "User Not Found" }); 
     }

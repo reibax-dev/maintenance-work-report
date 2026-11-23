@@ -1,6 +1,5 @@
 
 import { Router } from "express";
-import { workReports } from "../../models/index.js";
 import workReportApiController from "../../controllers/workReport/workReport.api.controller.js";
 
 const router    = Router();

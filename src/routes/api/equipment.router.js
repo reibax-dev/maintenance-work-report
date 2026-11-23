@@ -1,6 +1,5 @@
 
 import { Router } from "express";
-import { equipments } from "../../models/index.js";
 import equipmentApiController from "../../controllers/equipment/equipment.api.controller.js";
 
 const router    = Router();

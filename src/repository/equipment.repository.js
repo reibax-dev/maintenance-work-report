@@ -1,6 +1,6 @@
 
 
-import { Equipment, User } from "../models/index.js";
+import { Equipment } from "../models/index.js";
 
 
 //! ++++++++++++ CRUD equipment +++++++++++++++++++++++++++++++++
@@ -11,8 +11,8 @@ import { Equipment, User } from "../models/index.js";
 
 //? CREAR DATO
 
-const create    = async (data) => {
-    const equipment  = await Equipment.create(data)
+const create            = async (data) => {
+    const equipment     = await new Equipment(data)
     return equipment;
 }
 
@@ -20,48 +20,42 @@ const create    = async (data) => {
 
 //? LISTA DE DATOS
 
-const getAll    = async () => {
-    const equipments = await Equipment.findAll({ where: { is_active: true } }); 
+const getAll            = async () => {
+    const equipments    = await Equipment.find({ is_active: true }); 
     return equipments
 };
 
 //? BUSCAR POR UBICACIÓN ( para los campos escritos en el parte )
 
-const findByLocation = async ({center, installation, machine, component}) => {
-    const equipment = await Equipment.findOne({    
-        where: { center, installation, machine, component }
-    });
+const findByLocation    = async ({center, installation, machine, component}) => {
+    const equipment     = await Equipment.findOne({center, installation, machine, component }
+    );
     return equipment;
 };
 
 //? DATO INDIVIDUAL
 
-const getById   = async (id) => {
-    const equipment  = await Equipment.findByPk(id, {
-        include: {
-            model: User,
-            as: "users",       
-
-        }
-    })
-    return equipment;
+const getById = async (id) => {
+    return Equipment.findById(id);
 };
 
 //! ------------- U ( UPDATE ) -------------------------------
 
 //? CAMBIA TODO EL DATO
 
-const update    = async (id, data) => {
+const update            = async (id, data) => {
     const {center, installation, machine, component, is_active, created_at} = data;
-    const equipment  = await Equipment.findByPk(id)
+    const equipment     = await Equipment.findById(id)
     if ( equipment) {
-        equipment.center   = center ?? equipment.center;           
+        equipment.center        = center ?? equipment.center;           
         equipment.installation  = installation ?? equipment.installation;
-        equipment.machine = machine ?? equipment.machine;
-        equipment.component   = component ?? equipment.component;
-        const active = Array.isArray(is_active) ? is_active.includes("true") : is_active === "true" || is_active === true; 
-        equipment.is_active = is_active === undefined ? equipment.is_active : active; 
-        equipment.created_at = created_at ?? equipment.created_at;
+        equipment.machine       = machine ?? equipment.machine;
+        equipment.component     = component ?? equipment.component;
+
+        const active    = Array.isArray(is_active) ? is_active.includes("true") : is_active === "true" || is_active === true;
+
+        equipment.is_active     = is_active === undefined ? equipment.is_active : active; 
+        equipment.created_at    = created_at ?? equipment.created_at;
         await equipment.save();
         return equipment ;
     } else {
@@ -69,19 +63,20 @@ const update    = async (id, data) => {
     }
 };
 
-const modify    = async (id, data) => {
+const modify        = async (id, data) => {
     const {center, installation, machine, component, is_active, created_at} = data;
-    const equipment  = await Equipment.findByPk(id)
+    const equipment = await Equipment.findById(id)
     if (!equipment) {
         return null
     }
-    equipment.center   = center ?? equipment.center;
+    equipment.center        = center ?? equipment.center;
     equipment.installation  = installation ?? equipment.installation;
-    equipment.machine = machine ?? equipment.machine;
-    equipment.component   = component ?? equipment.component;
+    equipment.machine       = machine ?? equipment.machine;
+    equipment.component     = component ?? equipment.component;
+
     const active = Array.isArray(is_active) ? is_active.includes("true") : is_active === "true" || is_active === true; 
-    equipment.is_active = is_active === undefined ? equipment.is_active : active; 
-    equipment.created_at = created_at ?? equipment.created_at;
+    equipment.is_active     = is_active === undefined ? equipment.is_active : active; 
+    equipment.created_at    = created_at ?? equipment.created_at;
     await equipment.save();
     return equipment;
 }
@@ -90,8 +85,8 @@ const modify    = async (id, data) => {
 
 //? BAJA DEL DATO (  no se borra, se desactiva )
 
-const remove = async (id) => {
-    const equipment = await Equipment.findByPk(id);  
+const remove        = async (id) => {
+    const equipment = await Equipment.findById(id);  
     if (equipment) {
         equipment.is_active = false;         
         await equipment.save();              
