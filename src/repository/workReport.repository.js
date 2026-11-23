@@ -11,10 +11,9 @@ import { WorkReports } from "../models/index.js";
 
 //? CREAR DATO
 
-const create            = async (data) => {
-    const workReports   = await new WorkReports(data)
-    return workReports;
-}
+const create = async (data) => {
+    return WorkReports.create(data);
+};
 
 //! ----------- R ( READ ) ----------------------------------
 

@@ -11,10 +11,9 @@ import { User } from "../models/index.js";
 
 //? CREAR DATO
 
-const create    = async (data) => {
-    const user  = await new User(data)
-    return user;
-}
+const create = async (data) => {
+    return User.create(data);
+};
 
 //! ----------- R ( READ ) ----------------------------------
 

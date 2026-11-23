@@ -11,10 +11,9 @@ import { Equipment } from "../models/index.js";
 
 //? CREAR DATO
 
-const create            = async (data) => {
-    const equipment     = await new Equipment(data)
-    return equipment;
-}
+const create = async (data) => {
+    return Equipment.create(data);
+};
 
 //! ----------- R ( READ ) ----------------------------------
 
