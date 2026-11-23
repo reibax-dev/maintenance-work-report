@@ -1,6 +1,6 @@
 
 
-import equipmentRepository from "../../repositories/equipment.repository.js"; //* Corregido: antes importaba el array equipments de models/index.js
+import equipmentRepository from "../../repository/equipment.repository.js"; 
 
 
 //! ++++++++++++ CRUD equipment +++++++++++++++++++++++++++++++++
@@ -32,7 +32,7 @@ const getById   = async (req, res) => {
     const id    = parseInt(req.params.id, 10);
     const equipment  = await equipmentRepository.getById(id)
     if (!equipment) {
-        return res.status(404).json({ error: "Equipo no encontrado" }); //* Corregido: el 404 iba después del res.json
+        return res.status(404).json({ error: "Equipment Not Found" }); 
     }
     res.json({data: equipment})
 };
@@ -45,7 +45,7 @@ const update    = async (req, res) => {
     const id    = parseInt(req.params.id, 10);
     const equipment  = await equipmentRepository.update(id, req.body)
     if (!equipment) {
-        return res.status(404).json({ error: "Equipo no encontrado" }); //* Corregido: el 404 iba después del res.json
+        return res.status(404).json({ error: "Equipment Not Found" }); 
     }
     res.json({data:equipment});
 };
@@ -56,7 +56,7 @@ const modify    = async (req, res) => {
     const id    = parseInt(req.params.id, 10);
     const equipment  = await equipmentRepository.modify(id, req.body)
     if (!equipment) {
-        return res.status(404).json({ error: "Equipo no encontrado" }); //* Corregido: el 404 iba después del res.json
+        return res.status(404).json({ error: "Equipment Not Found" }); 
     }
     res.json({data:equipment});
 };
@@ -69,7 +69,7 @@ const remove = async (req, res) => {
     const id = parseInt(req.params.id, 10);
     const equipment = await equipmentRepository.remove(id);
     if (!equipment) {
-        return res.status(404).json({ error: "Equipo no encontrado" }); //* Corregido: antes respondía 200 con data: null
+        return res.status(404).json({ error: "Equipment Not Found" }); 
     }
     res.json ({data: equipment})
 };

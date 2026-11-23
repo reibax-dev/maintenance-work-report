@@ -1,6 +1,6 @@
 
 
-import workReportRepository from "../../repositories/workReport.repository.js"; //* Corregido: antes importaba el array workReports de models/index.js
+import workReportRepository from "../../repository/workReport.repository.js"; 
 
 
 //! ++++++++++++ CRUD workReports +++++++++++++++++++++++++++++++++
@@ -32,7 +32,7 @@ const getById   = async (req, res) => {
     const id    = parseInt(req.params.id, 10);
     const workReports  = await workReportRepository.getById(id)
     if (!workReports) {
-        return res.status(404).json({ error: "Parte de trabajo no encontrado" }); //* Corregido: el 404 iba después del res.json
+        return res.status(404).json({ error: "Work Report Not Found" }); 
     }
     res.json({data: workReports})
 };
@@ -45,7 +45,7 @@ const update    = async (req, res) => {
     const id    = parseInt(req.params.id, 10);
     const workReports  = await workReportRepository.update(id, req.body)
     if (!workReports) {
-        return res.status(404).json({ error: "Parte de trabajo no encontrado" }); //* Corregido: el 404 iba después del res.json
+        return res.status(404).json({ error: "Work Report Not Found" }); 
     }
     res.json({data:workReports});
 };
@@ -56,7 +56,7 @@ const modify    = async (req, res) => {
     const id    = parseInt(req.params.id, 10);
     const workReports  = await workReportRepository.modify(id, req.body)
     if (!workReports) {
-        return res.status(404).json({ error: "Parte de trabajo no encontrado" }); //* Corregido: el 404 iba después del res.json
+        return res.status(404).json({ error: "Work Report Not Found" }); 
     }
     res.json({data:workReports});
 };
@@ -69,7 +69,7 @@ const remove = async (req, res) => {
     const id = parseInt(req.params.id, 10);
     const workReports = await workReportRepository.remove(id);
     if (!workReports) {
-        return res.status(404).json({ error: "Parte de trabajo no encontrado" }); //* Corregido: antes respondía 200 con data: null
+        return res.status(404).json({ error: "Work Report Not Found" }); 
     }
     res.json ({data: workReports})
 };
