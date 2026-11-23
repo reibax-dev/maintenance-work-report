@@ -1,0 +1,45 @@
+
+import { Router } from "express";
+// import { workReports } from "../../models/index.js";
+import workReportApiController from "../../controllers/workReport/workReport.api.controller.js";
+
+const router    = Router();
+
+//! ++++++++++++ CRUD workReport +++++++++++++++++++++++++++++++++
+
+//! =========== ENDPOINT ====================================
+
+//! ------------ C ( CREATE ) -------------------------------
+
+//? CREAR DATO
+
+router.post("/", workReportApiController.create);
+
+//! ----------- R ( READ ) ----------------------------------
+
+//? LISTA DE DATOS
+
+router.get("/", workReportApiController.getAll);
+
+
+//? DATO INDIVIDUAL
+
+router.get("/:id", workReportApiController.getById);
+
+//! ------------- U ( UPDATE ) -------------------------------
+
+//? CAMBIA TODO EL DATO 
+
+router.put("/:id", workReportApiController.update)
+
+//? CAMBIA PARTE DEL DATO
+
+router.patch("/:id", workReportApiController.modify)
+
+//! ------------ D ( DELETE ) ---------------------------------
+
+//? BORRADO DEL DATO
+
+router.delete("/:id", workReportApiController.remove)
+
+export default router;
