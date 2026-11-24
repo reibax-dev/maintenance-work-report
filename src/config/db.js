@@ -1,6 +1,6 @@
 
 import mongoose from 'mongoose';
-import {env} from "../dataBase/env.js";
+import {env} from "./env.js";
 
 
 //* encodeURIComponent : si la contraseña contiene caracteres especiales ( @ , : , / , ? , # ...), MongoDB interpretarámal la URI. Codificar usuario y contraseña evita ese problema y es una práctica recomendada en cualquier cadena de conexión
