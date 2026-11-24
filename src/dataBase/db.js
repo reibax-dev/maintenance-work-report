@@ -1,13 +1,14 @@
 
 import mongoose from 'mongoose';
-const {
-MONGO_HOST,
-MONGO_PORT,
-MONGO_USER,
-MONGO_PASSWORD,
-MONGO_DB,
-MONGO_AUTH_SOURCE
-} = process.env;
+import {env} from "./env.js";
+// const {
+// MONGO_HOST,
+// MONGO_PORT,
+// MONGO_USER,
+// MONGO_PASSWORD,
+// MONGO_DB,
+// MONGO_AUTH_SOURCE
+// } = process.env;
 
 //* encodeURIComponent : si la contraseña contiene caracteres especiales ( @ , : , / , ? , # ...), MongoDB interpretarámal la URI. Codificar usuario y contraseña evita ese problema y es una práctica recomendada en cualquier cadena de conexión
 

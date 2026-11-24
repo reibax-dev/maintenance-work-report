@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import cors from 'cors';
 import express from 'express';
-import connectDB from './dataBase/connection.js';
+import connectDB from './dataBase/db.js';
 
 const app = express();
 const port = process.env.PORT || process.env.APP_PORT || 3000;
