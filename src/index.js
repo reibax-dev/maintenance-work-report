@@ -1,5 +1,5 @@
 
-import { env } from "./config/env.js";
+import { env } from "./dataBaseenv.js";
 import cors from 'cors';
 import express from 'express';
 import connectDB from './dataBase/db.js';
