@@ -1,41 +1,19 @@
-import { DataTypes } from "sequelize";
-import sequelize from "../config/data.base.js";      
+import mongoose from "mongoose";
 
-const Equipment = sequelize.define("Equipment", {
-    id: {
-        type: DataTypes.BIGINT,
-        primaryKey: true,
-        autoIncrement: true,
-    },
-    center: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    installation: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    machine: {
-        type: DataTypes.STRING,
-        allowNull: false
-    },
-    component: {
-        type: DataTypes.STRING,
-        defaultValue: "",       
-        allowNull: false
-    },
-    is_active: {            
-        type: DataTypes.BOOLEAN,
-        defaultValue: true,
-        allowNull: false
-    }
+const equipmentSchema = new mongoose.Schema({
+    center: { type: String, required: true, trim: true, maxlength: 160 },
+    installation: { type: String, required: true, trim: true, maxlength: 180 },
+    machine: { type: String, required: true, trim: true, maxlength: 180 },
+    component: { type: String, trim: true, maxlength: 180, default: "" },
+    is_active: { type: Boolean, required: true, default: true },
 }, {
-    schema: "public",       
-    tableName: "equipment", 
-    timestamps: true,
-    underscored: true,
-    createdAt: "created_at",
-    updatedAt: false        
-})
+    collection: "equipment",
+    timestamps: { createdAt: "created_at", updatedAt: false },
+});
 
-export default Equipment
+equipmentSchema.index(
+    { center: 1, installation: 1, machine: 1, component: 1 },
+    { unique: true },
+);
+
+export default mongoose.model("Equipment", equipmentSchema);

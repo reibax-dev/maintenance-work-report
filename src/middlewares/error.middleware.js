@@ -50,7 +50,7 @@ import { HttpError } from "../utils/HttpError.js";
     }
 
     //* 3. Id mal formado (por ejemplo /api/bugs/patata) → 400
-    if (err instanceof mogoose.Error.CastError) {
+    if (err instanceof mongoose.Error.CastError) {
         res.status(400).json ({ error: `"${err.value} ID is not Ok`});
         return;
     }

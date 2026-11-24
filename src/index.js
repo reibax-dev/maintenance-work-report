@@ -1,11 +1,11 @@
 
-import { env } from "./dataBaseenv.js";
+import { env } from "./config/env.js";
 import cors from 'cors';
 import express from 'express';
 import connectDB from './config/db.js';
 import cookieParser from "cookie-parser";
 import router from "./routes/router.js";
-import { swaggerUi, swaggerSpec } from "./config/swagger.js";
+// import { swaggerUi, swaggerSpec } from "./config/swagger.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
 
 

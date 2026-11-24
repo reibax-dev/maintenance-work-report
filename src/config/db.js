@@ -14,9 +14,9 @@ import {env} from "./env.js";
  */
 
 const buildMongoUri = () => {
-const user = encodeURIComponent(MONGO_USER);
-const password = encodeURIComponent(MONGO_PASSWORD);
-return `mongodb://${user}:${password}@${MONGO_HOST}:${MONGO_PORT}/${MONGO_DB}?authSource=${MONGO_AUTH_SOURCE}`;
+const user = encodeURIComponent(env.MONGO_USER);
+const password = encodeURIComponent(env.MONGO_PASSWORD);
+return `mongodb://${user}:${password}@${env.MONGO_HOST}:${env.MONGO_PORT}/${env.MONGO_DB}?authSource=${env.MONGO_AUTH_SOURCE}`;
 };
 
 /**
@@ -29,7 +29,7 @@ const connectDB = async () => {
     try {
 await mongoose.connect(buildMongoUri());
 
-console.log(`Connect to MongoDB (${MONGO_DB}@${MONGO_HOST})`);
+console.log(`Connect to MongoDB (${env.MONGO_DB}@${env.MONGO_HOST})`);
 } catch (error) {
 console.error('Error de connection:', error.message); 
 process.exit(1);

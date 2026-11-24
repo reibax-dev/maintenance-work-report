@@ -18,8 +18,8 @@ import {HttpError } from "../utils/HttpError.js";
 
 const getToken = (req) => {
     const authorization = req.headers.authorization;
-    if ( authorization?.starstsWith( "Bearer")) {
-        return authorization.split(" ") [1];
+    if ( authorization?.startsWith("Bearer")) {
+        return authorization.split(" ")[1];
     }
     return req.cookies?.token;
 };
