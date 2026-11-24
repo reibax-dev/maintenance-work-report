@@ -2,7 +2,7 @@
 import { env } from "./dataBaseenv.js";
 import cors from 'cors';
 import express from 'express';
-import connectDB from './dataBase/db.js';
+import connectDB from './config/db.js';
 import cookieParser from "cookie-parser";
 import router from "./routes/router.js";
 import { swaggerUi, swaggerSpec } from "./config/swagger.js";
