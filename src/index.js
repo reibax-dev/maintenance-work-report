@@ -10,7 +10,6 @@ import { notFound, errorHandler } from "./middlewares/error.middleware.js";
 
 
 const app = express();
-const port = process.env.PORT || process.env.APP_PORT || 3004;
 
 
 //* Permite que el frontend (otro origen) llame a la API.
@@ -23,7 +22,7 @@ app.use(cookieParser()); //* rellena req.cookie
 app.use("/api", router);
 
 //* Documentación interactiva de la API: http://localhost:3000/docs
-app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+// app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 //* Siempre después de las rutas, y en este orden:
 app.use(notFound);          //? ninguna ruta ha respondido → 404

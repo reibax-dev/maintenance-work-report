@@ -28,7 +28,7 @@ services:
       - "${MONGO_PORT}:27017"
     volumes:
       #* Los scripts .js de esta carpeta se ejecutan solo la primera vez (con el volumen vacío)
-      - ./database/scripts:/docker-entrypoint-initdb.d:ro
+      - ./dataBase/scripts:/docker-entrypoint-initdb.d:ro
       - mongo_data:/data/db
     healthcheck:
       test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
