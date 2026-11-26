@@ -19,7 +19,7 @@
  * isOwner(req.user, solution.author.id)  // una solución   +++++++++++++++++++++++++++++++++++++++++++++++++++
  */
 export function isOwner(user, authorId) {
-  return user._id === authorId.toString();
+  return authorId != null && user._id === authorId.toString();
 }
 
 /**

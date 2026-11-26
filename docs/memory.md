@@ -1,107 +1,92 @@
-# Memoria de Maintenance Work Report
+# Maintenance Work Report · Memoria técnica
 
-Proyecto individual de backend para The Bridge Bootcamp.
+En una acería, una máquina puede recibir varias intervenciones en un mismo turno. Para reconstruir su historial necesitamos identificar el equipo, conservar cada trabajo por separado y saber qué grupo lo realizó. Esas tres necesidades determinan cómo se guarda y se consulta un parte en esta API.
 
-**Estado actual:** memoria de diseño. Los esquemas, las rutas, los permisos y los tests descritos aquí quedan pendientes de implementar y verificar.
+[Guía de arranque](../README.md) · [Modelo de datos](#3-modelo-de-datos) · [Rutas y respuestas](#6-rutas-y-respuestas) · [Pruebas](#7-pruebas)
 
-## 1. Descripción de la API
+## 1. Qué registra la API
 
-Maintenance Work Report es una API REST en Node.js y Express para registrar trabajos de mantenimiento eléctrico ya realizados. Cada parte recoge qué se hizo, cuándo, en qué equipo y quién lo registró. El catálogo permite identificar el equipo mediante su centro, instalación, máquina y componente.
+Cada parte recoge fecha, turno, grupo responsable, parada, causa y descripción de un trabajo eléctrico ya realizado. El catálogo sitúa físicamente el equipo mediante centro, instalación, máquina y componente. El grupo responsable y la cuenta que introduce el parte son datos distintos: uno identifica al equipo de trabajo y la otra permite comprobar la autoría.
 
-El sistema tiene tres entidades: usuarios (`User`), equipos (`Equipment`) y partes de trabajo (`WorkReport`). Un operario puede consultar partes, registrar un trabajo y corregir o borrar los partes que haya creado. Un administrador puede dar de alta equipos y corregir o borrar cualquier parte. El grupo responsable indica quién hizo el trabajo y se guarda aparte de la cuenta que registra el parte.
+La muestra histórica incluye 62 partes y 69 equipos. Para el uso diario se prevén dos perfiles: el operario registra intervenciones y corrige las suyas; el administrador mantiene el catálogo y puede corregir cualquier parte. Los modelos y el CRUD están implementados. La integración de esos permisos con las rutas sigue pendiente.
 
-## 2. Por qué MongoDB
+## 2. Elección de MongoDB
 
-MongoDB permite guardar cada parte en un documento con la fecha, el turno, el grupo, la parada, la causa y el texto que normalmente se consultan juntos. Mongoose permite definir sus tipos, valores obligatorios y opciones válidas en el esquema de la aplicación.
+La fecha, el turno, la causa y el texto se leen juntos al consultar un parte. Guardarlos en un documento permite recuperar la intervención completa en una consulta. Por otro lado, la misma máquina aparece en muchos partes y tiene una ubicación común. Una referencia al catálogo evita repetir sus cuatro campos en cada intervención.
 
-Cada parte almacenará los identificadores del equipo y del autor. La API usará `populate()` cuando necesite mostrar los datos relacionados. Antes de asociar un equipo, comprobará que exista.
-
-SQL sería una alternativa razonable porque los campos son estables y las relaciones tienen reglas claras. Con PostgreSQL, cada parte sería una fila. Las claves foráneas garantizarían que el equipo y el autor existieran, y una consulta con `JOIN` recuperaría sus datos. Con MongoDB, la aplicación comprobará la existencia de las referencias.
+Con SQL se podrían usar tres tablas y dos claves foráneas en la tabla de partes. Un `JOIN` reuniría los datos del equipo y de la cuenta. Las claves foráneas aportarían una garantía útil: la base rechazaría un identificador sin fila asociada. En MongoDB, `ref` indica a Mongoose qué colección consultar con `populate()`; la comprobación de que existe el equipo seleccionado corresponde a la aplicación y está pendiente al crear un parte.
 
 ## 3. Modelo de datos
-
-Cada documento tendrá un `_id` de tipo `ObjectId`.
-
-| Modelo | Campos y validaciones previstas |
-| --- | --- |
-| `User` | `username` y `email` obligatorios y con índices únicos. `password_hash` obligatorio y privado. `role` con `enum` de `user` y `admin`, con `user` por defecto. `is_active` booleano, activo por defecto. |
-| `Equipment` | `center`, `installation` y `machine` obligatorios, con longitud máxima. `component` opcional, vacío por defecto. Índice único compuesto para centro, instalación, máquina y componente. `is_active` booleano, activo por defecto. |
-| `WorkReport` | `work_date` obligatoria. `shift` admite `manana`, `tarde` o `noche`. `responsible_group` admite `1`–`5`, `D` o `JA`. `cause` admite `AVERIA_ELECTRICA` o `TRABAJO_ELECTRICO`. `had_downtime` es un booleano obligatorio. `work_performed` es texto obligatorio con límite de longitud. El `_id` de MongoDB identifica el parte. `equipment_id` y `created_by_user_id` son referencias obligatorias. |
-
-El parte guarda directamente los datos del trabajo porque se leen con él. La ubicación se guarda dentro de `Equipment` porque describe al equipo. En este alcance no se prevén arrays de subdocumentos. La tercera entidad se cubre con una tercera colección relacionada.
 
 ```mermaid
 erDiagram
     USER ||--o{ WORK_REPORT : registra
-    EQUIPMENT ||--o{ WORK_REPORT : figura_en
+    EQUIPMENT ||--o{ WORK_REPORT : recibe
 ```
 
-`WorkReport.equipment_id` referencia a `Equipment` y `WorkReport.created_by_user_id` referencia a `User`. Un equipo y un usuario tienen identidad propia y pueden aparecer en varios partes. El listado de partes usará `populate()` para incluir la ubicación del equipo y el nombre de usuario del autor.
-
-## 4. Arquitectura
-
-Express gestionará las peticiones HTTP y los repositorios accederán a MongoDB mediante Mongoose.
-
-| Capa | Responsabilidad prevista |
+| Documento | Campos y decisiones |
 | --- | --- |
-| `src/index.js` y `src/config/` | Configurar Express, leer variables de entorno, conectar con MongoDB y arrancar el servidor. |
-| `src/routes/` | Definir métodos y URLs, y aplicar los middlewares de autenticación y rol. |
-| `src/controllers/` | Leer los datos de la petición, llamar a la lógica correspondiente y devolver JSON con el estado HTTP. |
-| `src/services/` | Implementar la lógica de autenticación y las reglas de negocio, como validar un parte o comprobar su autoría. |
-| `src/repositories/` | Consultar y modificar documentos con Mongoose. |
-| `src/models/` | Definir esquemas, validaciones, índices y referencias. |
-| `src/middlewares/` | Verificar el JWT, restringir rutas por rol y transformar los errores de la API en respuestas JSON. |
-| `tests/` | Probar el middleware de autorización y la lógica de negocio sin conectar con MongoDB. |
+| Usuario | `username` y `email` obligatorios, con índices únicos. El correo se normaliza a minúsculas. `role` admite `user` y `admin`, con `user` por defecto. `is_active` permite desactivar una cuenta. El hash se excluye de las consultas ordinarias y de la respuesta JSON. |
+| Equipo | `center`, `installation` y `machine` son obligatorios. `component` puede quedar vacío. Un índice único compuesto identifica la combinación completa y permite repetir el nombre de una máquina en instalaciones diferentes. |
+| Parte | `work_date`, `shift`, `responsible_group`, `had_downtime`, `cause` y `work_performed` describen la intervención. Los dos identificadores obligatorios son `equipment_id` y `created_by_user_id`. El propio `_id` identifica el parte. |
 
-La configuración de ejemplo documentará `PORT`, `MONGODB_URI` y `JWT_SECRET`. Las credenciales reales se guardarán en el entorno local. El README recogerá la instalación, el arranque y cómo ejecutar `npm test`.
+El esquema admite los turnos `manana`, `tarde` y `noche`, los grupos `1` a `5`, `D` y `JA`, y las causas `AVERIA_ELECTRICA` y `TRABAJO_ELECTRICO`. La parada se guarda como booleano y el texto del trabajo admite hasta 5.000 caracteres.
 
-## 5. Seguridad
+Los datos propios de la intervención quedan embebidos como campos del parte. Equipo y usuario son documentos independientes referenciados mediante `ObjectId`. Al listar partes, el repositorio selecciona la ubicación del equipo y el nombre de usuario del autor. [Esquemas](../src/models/) · [Consulta de partes](../src/repository/workReport.repository.js)
 
-1. El registro público recibe `username`, `email` y `password`. El servidor genera un hash con bcrypt y asigna el rol `user`. La primera cuenta `admin` se crea mediante un script de configuración.
-2. El login comprueba la contraseña con bcrypt. Si es válida y la cuenta está activa, devuelve un JWT con caducidad.
-3. Para acceder a una ruta privada, el cliente envía `Authorization: Bearer <token>`. El middleware verifica el token, carga la cuenta activa e identifica su rol. El middleware de rol exige `admin` para crear equipos.
-4. Al crear un parte, la API asigna `created_by_user_id` a partir de la identidad autenticada. Al editar o borrar, permite la operación al autor o a un administrador. Una lista de campos editables protege el identificador del parte y su autor.
-5. Las respuestas de usuarios y las relaciones cargadas con `populate()` solo incluyen los campos públicos.
+## 4. Recorrido de una petición
 
-## 6. Endpoints previstos
+Al recibir `GET /api/workReport`, Express reconoce el prefijo `/api`, el router de partes selecciona el controlador y este pide los documentos al repositorio. El repositorio ejecuta la consulta con Mongoose y el controlador devuelve `{ "data": [...] }`.
 
-La entrega prevé dos rutas públicas de autenticación y cinco rutas de negocio. Las respuestas usarán JSON.
+| Carpeta | Responsabilidad |
+| --- | --- |
+| `src/config/` | Leer el entorno y establecer la conexión antes de abrir el puerto HTTP. |
+| `src/routes/` y `src/controllers/` | Asociar métodos y URLs con funciones, validar los identificadores recibidos y preparar las respuestas. |
+| `src/repository/` y `src/models/` | Consultar y guardar documentos, definir tipos, referencias, índices y validaciones. |
+| `src/middlewares/` y `src/utils/` | Verificar tokens, comprobar roles, expresar permisos de autor y traducir errores a respuestas HTTP. |
+| `dataBase/scripts/` | Inicializar las colecciones con una muestra repetible de datos históricos. |
 
-| Método y ruta | Quién puede usarla | Respuesta de éxito |
+## 5. Identidad y permisos
+
+El middleware de autenticación lee el JWT de la cabecera Bearer o de la cookie, verifica la firma y asigna la identidad a `req.user`. El middleware de administrador comprueba el rol. Existe además una función para decidir si la cuenta es autora del recurso o administradora.
+
+**Integración pendiente.** El registro público deberá recibir la contraseña, generar el hash con bcrypt y asignar `user` desde el servidor. El login deberá verificar las credenciales de una cuenta activa y emitir un JWT con caducidad. Para el primer administrador se prevé un script de configuración. Al crear un parte, el servidor deberá asignar su autor desde el token y proteger ese campo frente a cambios. Estas reglas todavía deben conectarse a las rutas de escritura.
+
+## 6. Rutas y respuestas
+
+Los prefijos montados son `/api/equipment` y `/api/workReport`. Ambos routers declaran listado, detalle, alta, actualización completa o parcial y borrado. Actualmente llaman directamente a los controladores. La tabla recoge el alcance acordado para la entrega y el acceso que falta aplicar.
+
+| Método y ruta | Acceso previsto | Resultado esperado |
 | --- | --- | --- |
-| `POST /api/auth/register` | Público | `201` con los datos públicos de la cuenta nueva. |
-| `POST /api/auth/login` | Público | `200` con el JWT. |
-| `POST /api/equipment` | Administrador | `201` con el equipo creado y su `_id`, que se puede usar al registrar un parte. |
-| `GET /api/workReport` | Usuario autenticado | `200` con la lista de partes y los datos seleccionados de sus equipos y autores. |
-| `POST /api/workReport` | Usuario autenticado | `201` con el parte creado. |
-| `PATCH /api/workReport/:id` | Autor o administrador | `200` con el parte actualizado. |
-| `DELETE /api/workReport/:id` | Autor o administrador | `200` con el identificador del parte borrado. |
+| `POST /api/auth/register` | Público | `201`, datos públicos de la cuenta. Pendiente de montar. |
+| `POST /api/auth/login` | Público | `200`, JWT. Pendiente de montar. |
+| `POST /api/equipment` | Administrador | `201`, equipo creado con su identificador. |
+| `GET /api/workReport` | Cuenta autenticada | `200`, lista de partes con equipo y autor. |
+| `POST /api/workReport` | Cuenta autenticada | `201`, intervención registrada. |
+| `PATCH /api/workReport/:id` | Autor o administrador | `200`, parte corregido. |
+| `DELETE /api/workReport/:id` | Autor o administrador | `200`, confirmación con el identificador del parte. |
 
-El manejador centralizado devolverá `400` para campos o identificadores inválidos, `401` para credenciales o tokens inválidos o ausentes, `403` si la cuenta carece de permiso y `404` cuando el identificador sea válido pero el recurso solicitado no exista. Los errores inesperados devolverán un mensaje genérico con `500`.
+Los controladores distinguen un ID inválido (`400`) de un recurso inexistente (`404`). El manejador central contempla errores de validación, conflictos de unicidad (`409`) y fallos internos (`500`). Al integrar la seguridad, el acceso sin credenciales válidas deberá devolver `401` y una operación sin permiso, `403`.
 
-## 7. Testing
+## 7. Pruebas
 
-Se prevé usar Vitest y ejecutar los tests con `npm test`. El middleware de rol se probará con `req`, `res` y `next` simulados. La validación se probará como función pura. Ninguno de estos casos necesita una conexión a MongoDB.
+Vitest está configurado. Al revisar la documentación, la ejecución terminó sin encontrar archivos de prueba. Los cuatro casos unitarios previstos se pueden ejecutar sin MongoDB.
 
-| Caso previsto | Qué comprueba |
+| Caso | Comportamiento que interesa verificar |
 | --- | --- |
-| Un `admin` solicita una ruta restringida | El middleware llama a `next`. |
-| Un `user` solicita esa misma ruta | El middleware deniega la operación con `403`. |
-| Se valida un parte con un turno permitido | La regla acepta el valor. |
-| Se valida un parte con un turno desconocido | La regla rechaza el valor. |
+| Administrador en una ruta restringida | El middleware llama a `next()`. |
+| Operario en esa misma ruta | El middleware comunica un error `403`. |
+| Parte con turno permitido | La validación acepta el valor del dominio. |
+| Parte con turno desconocido | La validación impide guardar el dato. |
 
-Durante la verificación manual se probará el flujo de registro, login, alta de equipos y CRUD de partes. Se comprobará que un operario puede editar y borrar un parte propio, que recibe `403` al intentarlo sobre uno ajeno y que un administrador puede hacerlo sobre cualquier parte. La memoria se actualizará con los casos realmente ejecutados y sus resultados.
+La comprobación de extremo a extremo incluirá dos cuentas de operario, un administrador y un equipo. Permitirá verificar que un operario modifica su propio parte, que se rechaza la edición de uno ajeno y que el administrador puede actuar sobre ambos.
 
 ## 8. Retos y soluciones
 
-Un reto de diseño es evitar que un parte apunte a un equipo inexistente. Antes de guardar el parte, la API comprobará el formato de `equipment_id` y consultará si el equipo existe.
+**Conservar dos trabajos sobre la misma máquina.** El histórico contiene 62 intervenciones sobre 52 equipos distintos. Deduplicar los partes por ubicación descartaba trabajos válidos. El seed identifica el equipo por su ubicación y cada intervención por su propio `_id` estable. Así puede repetirse la carga sin crear copias.
 
-Otro reto es garantizar la autoría del parte. El servidor asignará el autor a partir de la cuenta autenticada y comprobará el permiso al editar o borrar. Este apartado se completará durante el desarrollo con las incidencias encontradas y cómo se resolvieron.
+**Representar la autoría histórica.** El libro de 2013 recogía el grupo responsable, pero carecía de cuentas de aplicación. Una cuenta de archivo inactiva permite mantener la referencia obligatoria y distinguir la importación de los registros futuros. La carga se comprobó en dos ejecuciones simuladas con validación de los modelos. [Script de inicialización](../dataBase/scripts/01-seed.js)
 
 ## 9. Mejoras futuras
 
-- Añadir `GET /api/equipment` para consultar el catálogo, incorporar la edición y baja lógica de equipos y añadir la gestión de cuentas.
-- Añadir filtros por turno, fecha o equipo, por ejemplo `GET /api/workReport?shift=noche`.
-- Añadir JSDoc a controladores, servicios y middlewares y exportar una colección de Postman o Thunder Client.
-- Incorporar paginación y ordenación al listado cuando aumente el número de partes.
-- Recuperar las vistas EJS como panel opcional, con los mismos permisos que la API.
+Una primera mejora sería filtrar los partes por equipo y turno para localizar las intervenciones de una máquina durante un relevo. Con más histórico, tendría sentido ordenar por fecha y paginar el listado. Para facilitar la entrega a otro equipo, se prevé exportar una colección de peticiones y documentar el contrato de la API con OpenAPI.

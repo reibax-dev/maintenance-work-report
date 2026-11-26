@@ -2,7 +2,10 @@
 import { Router } from "express";
 import equipmentApiController from "../../controllers/equipment/equipment.api.controller.js";
 
-const router    = Router();
+import { isAuthenticated, isAdmin } from "../../middlewares/auth.middleware.js";
+
+const router = Router();
+router.use(isAuthenticated);
 
 //! ++++++++++++ CRUD equipment +++++++++++++++++++++++++++++++++
 
@@ -12,7 +15,7 @@ const router    = Router();
 
 //? CREAR DATO
 
-router.post("/", equipmentApiController.create);
+router.post("/", isAdmin, equipmentApiController.create);
 
 //! ----------- R ( READ ) ----------------------------------
 
@@ -29,16 +32,16 @@ router.get("/:id", equipmentApiController.getById);
 
 //? CAMBIA TODO EL DATO 
 
-router.put("/:id", equipmentApiController.update)
+router.put("/:id", isAdmin, equipmentApiController.update)
 
 //? CAMBIA PARTE DEL DATO
 
-router.patch("/:id", equipmentApiController.modify)
+router.patch("/:id", isAdmin, equipmentApiController.modify)
 
 //! ------------ D ( DELETE ) ---------------------------------
 
 //? BORRADO DEL DATO
 
-router.delete("/:id", equipmentApiController.remove)
+router.delete("/:id", isAdmin, equipmentApiController.remove)
 
 export default router;

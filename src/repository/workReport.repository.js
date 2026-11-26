@@ -1,5 +1,7 @@
 
 
+import { HttpError } from "../utils/HttpError.js";
+import { isOwnerOrAdmin } from "../utils/permissions.js";
 import { WorkReports } from "../models/index.js";
 
 
@@ -11,8 +13,18 @@ import { WorkReports } from "../models/index.js";
 
 //? CREAR DATO
 
-const create = async (data) => {
-    return WorkReports.create(data);
+const writableFields = ["work_date", "shift", "responsible_group", "had_downtime", "cause", "work_performed", "equipment_id"];
+
+function workFields(data) {
+    const fields = {};
+    for (const field of writableFields) {
+        if (Object.hasOwn(data ?? {}, field)) fields[field] = data[field];
+    }
+    return fields;
+}
+
+const create = async (data, user) => {
+    return WorkReports.create({ ...workFields(data), created_by_user_id: user._id });
 };
 
 //! ----------- R ( READ ) ----------------------------------
@@ -33,68 +45,26 @@ const getById = async (id) => {
         .populate("created_by_user_id", "username");
 };
 
-//! ------------- U ( UPDATE ) -------------------------------
-
-//? CAMBIA TODO EL DATO
-
-const update            = async (id, data) => {
-    const {work_date, shift, responsible_group, had_downtime, cause, work_performed, equipment_id, created_by_user_id, created_at} = data;
-    const workReports   = await WorkReports.findById(id)
-    if ( workReports) {
-    workReports.work_date       = work_date ?? workReports.work_date;
-    workReports.shift           = shift ?? workReports.shift;
-    workReports.responsible_group   = responsible_group ?? workReports.responsible_group;
-    workReports.had_downtime    = had_downtime === undefined ? workReports.had_downtime : had_downtime === "true" || had_downtime === true; 
-    workReports.cause           = cause ?? workReports.cause;
-    workReports.work_performed  = work_performed ?? workReports.work_performed;
-    workReports.equipment_id    = equipment_id ?? workReports.equipment_id;
-    workReports.created_by_user_id = created_by_user_id ?? workReports.created_by_user_id;
-    workReports.created_at      = created_at ?? workReports.created_at;
-        await workReports.save();
-        return workReports ;
-    } else {
-        return null;
+async function findForWrite(id, user) {
+    const report = await WorkReports.findById(id);
+    if (report && !isOwnerOrAdmin(user, report.created_by_user_id)) {
+        throw new HttpError(403, "Forbidden");
     }
-};
-
-const modify            = async (id, data) => {
-    const {work_date, shift, responsible_group, had_downtime, cause, work_performed, equipment_id, created_by_user_id, created_at} = data;
-    const workReports   = await WorkReports.findById(id)
-    if (!workReports) {
-        return null
-    }
-    workReports.work_date           = work_date ?? workReports.work_date;
-    workReports.shift               = shift ?? workReports.shift;
-    workReports.responsible_group   = responsible_group ?? workReports.responsible_group;
-    workReports.had_downtime        = had_downtime === undefined ? workReports.had_downtime : had_downtime === "true" || had_downtime === true; 
-    workReports.cause               = cause ?? workReports.cause;
-    workReports.work_performed      = work_performed ?? workReports.work_performed;
-    workReports.equipment_id        = equipment_id ?? workReports.equipment_id;
-    workReports.created_by_user_id  = created_by_user_id ?? workReports.created_by_user_id;
-    workReports.created_at          = created_at ?? workReports.created_at;
-    await workReports.save();
-    return workReports;
+    return report;
 }
 
-//! ------------ D ( DELETE ) ---------------------------------
+async function update(id, data, user) {
+    const report = await findForWrite(id, user);
+    if (!report) return null;
+    report.set(workFields(data));
+    return report.save();
+}
 
-//? BORRADO DEL DATO
+async function remove(id, user) {
+    const report = await findForWrite(id, user);
+    if (!report) return null;
+    await report.deleteOne();
+    return report;
+}
 
-const remove            = async (id) => {
-    const workReports   = await WorkReports.findById(id);  
-    if (workReports) {
-        await workReports.deleteOne();
-        return workReports;
-    }
-    return null;
-};
-
-
-export default {
-    create,
-    getAll,
-    getById,
-    update,
-    modify,
-    remove
-};
+export default { create, getAll, getById, update, modify: update, remove };

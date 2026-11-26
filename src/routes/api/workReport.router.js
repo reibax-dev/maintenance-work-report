@@ -2,7 +2,10 @@
 import { Router } from "express";
 import workReportApiController from "../../controllers/workReport/workReport.api.controller.js";
 
-const router    = Router();
+import { isAuthenticated } from "../../middlewares/auth.middleware.js";
+
+const router = Router();
+router.use(isAuthenticated);
 
 //! ++++++++++++ CRUD workReport +++++++++++++++++++++++++++++++++
 

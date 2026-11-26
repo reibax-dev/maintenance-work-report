@@ -35,4 +35,4 @@ const workReportSchema = new mongoose.Schema({
     timestamps: { createdAt: "created_at", updatedAt: false },
 });
 
-export default mongoose.model("WorkReport", workReportSchema);
+export const WorkReportModel = mongoose.model("WorkReport", workReportSchema);

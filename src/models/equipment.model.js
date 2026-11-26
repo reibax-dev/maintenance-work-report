@@ -34,4 +34,4 @@ equipmentSchema.index(
     { unique: true },
 );
 
-export default mongoose.model("Equipment", equipmentSchema);
+export const EquipmentModel = mongoose.model("Equipment", equipmentSchema);
