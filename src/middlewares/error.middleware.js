@@ -45,7 +45,7 @@ import { HttpError } from "../utils/HttpError.js";
         for (const [field, fieldError] of Object.entries(err.errors))  {
             details[field] = fieldError.message;
         }
-        res.status(400).json({error: "Data that is not Ok ", details});
+        res.status(400).json({error: "Data is not Ok ", details});
         return;
     }
 

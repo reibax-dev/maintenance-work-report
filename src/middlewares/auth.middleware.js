@@ -39,7 +39,7 @@ const getToken = (req) => {
 const isAuthenticated = (req, res, next) => {
     const token = getToken(req);
     if(!token) {
-        return next (new HttpError (401, "No Authentification Token"));
+        return next (new HttpError (401, "Unauthorized "));
     }
 
     try {       
@@ -52,7 +52,7 @@ const isAuthenticated = (req, res, next) => {
         };
         next();
     } catch {
-        next (new HttpError (401, "Token invalid or spired "));
+        next (new HttpError (401, "Unauthorized  "));
     }
 };
 
@@ -68,10 +68,10 @@ const isAuthenticated = (req, res, next) => {
 
 const isAdmin = (req, res, next) => {
     if (!req.user) {
-        return next (new HttpError (401, "No Authentification Token" ))
+        return next (new HttpError (401, "Unauthorized " ))
     }
     if (req.user.role !== "admin") {
-        return next (new HttpError (403, "Not Permission"))
+        return next (new HttpError (403, "Forbidden"))
     }
     next();
 }

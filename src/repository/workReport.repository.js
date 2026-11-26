@@ -38,10 +38,9 @@ const getById = async (id) => {
 //? CAMBIA TODO EL DATO
 
 const update            = async (id, data) => {
-    const {original_ot, work_date, shift, responsible_group, had_downtime, cause, work_performed, equipment_id, created_by_user_id, created_at} = data;
+    const {work_date, shift, responsible_group, had_downtime, cause, work_performed, equipment_id, created_by_user_id, created_at} = data;
     const workReports   = await WorkReports.findById(id)
     if ( workReports) {
-    workReports.original_ot     = original_ot ?? workReports.original_ot; 
     workReports.work_date       = work_date ?? workReports.work_date;
     workReports.shift           = shift ?? workReports.shift;
     workReports.responsible_group   = responsible_group ?? workReports.responsible_group;
@@ -59,12 +58,11 @@ const update            = async (id, data) => {
 };
 
 const modify            = async (id, data) => {
-    const {original_ot, work_date, shift, responsible_group, had_downtime, cause, work_performed, equipment_id, created_by_user_id, created_at} = data;
+    const {work_date, shift, responsible_group, had_downtime, cause, work_performed, equipment_id, created_by_user_id, created_at} = data;
     const workReports   = await WorkReports.findById(id)
     if (!workReports) {
         return null
     }
-    workReports.original_ot         = original_ot ?? workReports.original_ot; 
     workReports.work_date           = work_date ?? workReports.work_date;
     workReports.shift               = shift ?? workReports.shift;
     workReports.responsible_group   = responsible_group ?? workReports.responsible_group;

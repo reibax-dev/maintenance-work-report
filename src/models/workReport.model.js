@@ -1,9 +1,6 @@
 import mongoose from "mongoose";
 
 const workReportSchema = new mongoose.Schema({
-    original_ot: {  type: String, 
-                    trim: true, 
-                    match: /^-?\d+$/ },
 
     work_date: {    type: Date, 
                     required: true },
@@ -37,10 +34,5 @@ const workReportSchema = new mongoose.Schema({
     collection: "work_reports",
     timestamps: { createdAt: "created_at", updatedAt: false },
 });
-
-workReportSchema.index(
-    { original_ot: 1 },
-    { unique: true, partialFilterExpression: { original_ot: { $type: "string" } } },
-);
 
 export default mongoose.model("WorkReport", workReportSchema);

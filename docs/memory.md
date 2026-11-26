@@ -26,7 +26,7 @@ Cada documento tendrá un `_id` de tipo `ObjectId`.
 | --- | --- |
 | `User` | `username` y `email` obligatorios y con índices únicos. `password_hash` obligatorio y privado. `role` con `enum` de `user` y `admin`, con `user` por defecto. `is_active` booleano, activo por defecto. |
 | `Equipment` | `center`, `installation` y `machine` obligatorios, con longitud máxima. `component` opcional, vacío por defecto. Índice único compuesto para centro, instalación, máquina y componente. `is_active` booleano, activo por defecto. |
-| `WorkReport` | `work_date` obligatoria. `shift` admite `manana`, `tarde` o `noche`. `responsible_group` admite `1`–`5`, `D` o `JA`. `cause` admite `AVERIA_ELECTRICA` o `TRABAJO_ELECTRICO`. `had_downtime` es un booleano obligatorio. `work_performed` es texto obligatorio con límite de longitud. `original_ot` es opcional y único cuando se informa. `equipment_id` y `created_by_user_id` son referencias obligatorias. |
+| `WorkReport` | `work_date` obligatoria. `shift` admite `manana`, `tarde` o `noche`. `responsible_group` admite `1`–`5`, `D` o `JA`. `cause` admite `AVERIA_ELECTRICA` o `TRABAJO_ELECTRICO`. `had_downtime` es un booleano obligatorio. `work_performed` es texto obligatorio con límite de longitud. El `_id` de MongoDB identifica el parte. `equipment_id` y `created_by_user_id` son referencias obligatorias. |
 
 El parte guarda directamente los datos del trabajo porque se leen con él. La ubicación se guarda dentro de `Equipment` porque describe al equipo. En este alcance no se prevén arrays de subdocumentos. La tercera entidad se cubre con una tercera colección relacionada.
 
