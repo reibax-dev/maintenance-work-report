@@ -86,7 +86,10 @@ const remove    = async (id) => {
 };
 
 
+const getByEmailForLogin = (email) => User.findOne({ email: email.trim().toLowerCase() }).select("+password_hash");
+
 export default {
+    getByEmailForLogin,
     create,
     getAll,
     getById,

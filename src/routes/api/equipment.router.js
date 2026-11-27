@@ -1,6 +1,6 @@
 
 import { Router } from "express";
-import equipmentApiController from "../../controllers/equipment/equipment.api.controller.js";
+import equipmentApiController from "../../controllers/equipment.controller.js";
 
 import { isAuthenticated, isAdmin } from "../../middlewares/auth.middleware.js";
 

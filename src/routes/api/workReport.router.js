@@ -1,6 +1,6 @@
 
 import { Router } from "express";
-import workReportApiController from "../../controllers/workReport/workReport.api.controller.js";
+import workReportApiController from "../../controllers/workReport.controller.js";
 
 import { isAuthenticated } from "../../middlewares/auth.middleware.js";
 

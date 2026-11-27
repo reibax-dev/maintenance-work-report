@@ -1,0 +1,185 @@
+{
+  "info": {
+    "name": "Presentación · Partes de mantenimiento",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Selecciona el entorno de presentación. Introduce las credenciales de un operario activo y ejecuta las peticiones en orden. Cada ejecución crea un parte con el primer equipo del catálogo."
+  },
+  "item": [
+    {
+      "name": "1. Login",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth.router/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{demoLoginJson}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200) pm.environment.set(\"demoToken\", pm.response.json().data.token);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.unset(\"demoToken\");",
+              "pm.environment.unset(\"demoEquipoId\");",
+              "pm.environment.unset(\"demoParteId\");",
+              "pm.variables.set(\"demoLoginJson\", JSON.stringify({ email: pm.environment.get(\"demoEmail\"), password: pm.environment.get(\"demoPassword\") }));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "2. Seleccionar equipo activo",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/equipment",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{demoToken}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.environment.unset(\"demoEquipoId\");",
+              "if (pm.response.code === 200) {",
+              "  const equipos = pm.response.json().data;",
+              "  pm.test(\"Hay equipos activos\", () => pm.expect(equipos).to.be.an(\"array\").that.is.not.empty);",
+              "  if (equipos.length) pm.environment.set(\"demoEquipoId\", equipos[0]._id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "3. Crear parte",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/workReport",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{demoToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{{demoParteJson}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.environment.set(\"demoParteId\", pm.response.json().data._id);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.unset(\"demoParteId\");",
+              "const get = key => pm.environment.get(key);",
+              "const hoy = new Date();",
+              "hoy.setMinutes(hoy.getMinutes() - hoy.getTimezoneOffset());",
+              "pm.variables.set(\"demoParteJson\", JSON.stringify({ work_date: hoy.toISOString().slice(0, 10), shift: get(\"demoTurno\"), responsible_group: get(\"demoGrupo\"), had_downtime: false, cause: \"TRABAJO_ELECTRICO\", work_performed: get(\"demoTrabajo\"), equipment_id: get(\"demoEquipoId\") }));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "4. Ver listado de partes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/workReport",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{demoToken}}"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200 && pm.environment.get(\"demoParteId\")) pm.test(\"El listado incluye el parte creado\", () => pm.expect(pm.response.json().data.map(p => p._id)).to.include(pm.environment.get(\"demoParteId\")));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    }
+  ]
+}

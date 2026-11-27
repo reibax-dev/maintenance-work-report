@@ -5,7 +5,7 @@ import workReportRouter from "./api/workReport.router.js";
 
 const router = Router();
 
-router.use("/auth.router", authRouter);
+router.use( "/auth.router", authRouter);
 router.use("/equipment", equipmentRouter);
 router.use("/workReport", workReportRouter);
 
