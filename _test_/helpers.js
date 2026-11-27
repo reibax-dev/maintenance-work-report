@@ -21,11 +21,11 @@ export function mockRes() {
     const res = {
         status: vi.fn(),
         json: vi.fn(),
-        clearCookies: vi.fn()
+        clearCookie: vi.fn()
     }
     res.status.mockReturnValue(res);
     res.json.mockReturnValue(res);
-    res.clearCookies.mockReturnValue(res);
+    res.clearCookie.mockReturnValue(res);
     return res;
 };
 

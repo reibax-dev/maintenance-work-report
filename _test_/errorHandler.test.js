@@ -1,65 +1,57 @@
-
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
-import { errorHandler } from "../src/middlewares/error.middleware.js"
+import { errorHandler } from "../src/middlewares/error.middleware.js";
 import { HttpError } from "../src/utils/HttpError.js";
-import { WorkReportModel } from "../src/models/workReport.model.js"
-import { EquipmentModel } from "../src/models/equipment.model.js"
+import { WorkReportModel } from "../src/models/workReport.model.js";
+import { EquipmentModel } from "../src/models/equipment.model.js";
+import { mockNext, mockReq, mockRes } from "./helpers.js";
 
-/**
- *! Pasa un error por el errorHandler y devuelve el status y el body de la respuesta 
- */
-function handle(error ) {
+function handle(error) {
     const res = mockRes();
-    errorHandler ( error, mockReq(), res, mockNext());
+    errorHandler(error, mockReq(), res, mockNext());
     return { status: res.status.mock.calls[0][0], body: res.json.mock.calls[0][0] };
 }
 
-describe ("errorHandler", () => {
-    it ( "HttpError - message and cod", () => {             
-        const { status, body } = handle ( new HttpError ( 403, " Forbidden "));
-        expect (status).toBe(403);
-        expect(body).toEqual({ error: "Forbidden"});
-    })
+describe("errorHandler", () => {
+    afterEach(() => vi.restoreAllMocks());
 
-    it (" Error mongoose validation - 400 ", async () => {
-        const error = await new WorkReportModel({workReportSchema}).validate().catch((w) => w);
-        const { status, body } = handle (error);
-        expect(status).toBe(400);
-        expect(body.details.name).toBe("It is Mandatory");
-        expect(body.details.work_performed).toBe("Report Mandatory");
-    })
-
-    it (" Error mongoose validation - 400 ", async () => {
-        const error = await new EquipmentModel({equipmentSchema}).validate().catch((w) => w);
-        const { status, body } = handle (error);
-        expect(status).toBe(400);
-        expect(body.details.name).toBe("It is Mandatory");
-        expect(body.details.work_performed).toBe("Report Mandatory");
-    })
-
-    it("Uncorrect Id (CastError) - 400", () => {
-        const { status } = handle(new mongoose.Error.CastError("ObjectId", "_id"));
-        expect(status).toBe(400);
+    it("preserves the status and message of an HttpError", () => {
+        expect(handle(new HttpError(403, "Forbidden"))).toEqual({
+            status: 403, body: { error: "Forbidden" },
+        });
     });
 
-    it("email repeated (code 11000) - 409 ", () => {
-        const error = Object.assign(new Error("duplicate key"), { code: 11000, keyValue: { email: "Duta@duta.com" } });
+    it.each([
+        ["work report", WorkReportModel, "work_performed"],
+        ["equipment", EquipmentModel, "machine"],
+    ])("returns 400 and field details for invalid %s data", async (_, Model, field) => {
+        const error = await new Model().validate().catch(error => error);
+        expect(error).toBeInstanceOf(mongoose.Error.ValidationError);
+        const { status, body } = handle(error);
+        expect(status).toBe(400);
+        expect(body.details[field]).toBe(error.errors[field].message);
+    });
+
+    it("returns 400 for an invalid ObjectId", () => {
+        expect(handle(new mongoose.Error.CastError("ObjectId", "invalid", "_id")).status).toBe(400);
+    });
+
+    it("returns 409 and identifies the duplicate field", () => {
+        const error = Object.assign(new Error("duplicate key"), { code: 11000, keyValue: { email: "demo@example.test" } });
         const { status, body } = handle(error);
         expect(status).toBe(409);
         expect(body.error).toContain("email");
     });
 
-    it("JSON error 400", () => {
+    it("returns 400 for malformed JSON", () => {
         const error = Object.assign(new SyntaxError("Unexpected token"), { type: "entity.parse.failed" });
         expect(handle(error).status).toBe(400);
-    }); 
-
-    it("Error Others → 500 without client details", () => {
-        vi.spyOn(console, "error").mockImplementation(() => {});
-        const { status, body } = handle(new Error("passwords"));
-        expect(status).toBe(500);
-        expect(body).toEqual({ error: "Error server-internal " });
     });
 
+    it("returns 500 without exposing internal details", () => {
+        vi.spyOn(console, "error").mockImplementation(() => {});
+        expect(handle(new Error("private details"))).toEqual({
+            status: 500, body: { error: "Internal Server Error" },
+        });
+    });
 });

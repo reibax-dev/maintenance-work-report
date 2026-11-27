@@ -4,23 +4,23 @@ import { Types } from "mongoose";
 import { isOwnerOrAdmin } from "../src/utils/permissions.js";
 import { dude, felas, pman } from "./helpers.js";
 
-// Un bug cuyo autor es dude (en la base de datos el autor es un ObjectId)
+// Un parte cuyo autor es dude (en la base de datos el autor es un ObjectId)
 const dudeId = new Types.ObjectId(dude._id);
 
 describe("isOwnerOrAdmin", () => {
-  it("el autor puede", () => {
+  it("allows the owner", () => {
     expect(isOwnerOrAdmin(dude, dudeId)).toBe(true);
   });
 
-  it("otro usuario no puede", () => {
+  it("rejects another user", () => {
     expect(isOwnerOrAdmin(felas, dudeId)).toBe(false);
   });
 
-  it("un admin puede aunque no sea el autor", () => {
+  it("allows an administrator who is not the owner", () => {
     expect(isOwnerOrAdmin(pman, dudeId)).toBe(true);
   });
 
-  it("funciona también si el id del autor llega como string", () => {
+  it("accepts a string owner ID", () => {
     expect(isOwnerOrAdmin(dude, dude._id)).toBe(true);
     expect(isOwnerOrAdmin(felas, dude._id)).toBe(false);
   });

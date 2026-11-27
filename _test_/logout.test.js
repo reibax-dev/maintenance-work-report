@@ -4,7 +4,7 @@ import authController from "../src/controllers/auth.controller.js";
 import { mockReq, mockRes } from "./helpers.js";
 
 describe("logout", () => {
-  it("borra la cookie del token y responde con un mensaje", () => {
+  it("clears the token cookie and returns a confirmation message", () => {
     const res = mockRes();
     authController.logout(mockReq(), res);
 

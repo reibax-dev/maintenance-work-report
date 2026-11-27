@@ -9,32 +9,32 @@ const other = { _id: "507f1f77bcf86cd799439012", role: "user" };
 const admin = { ...other, role: "admin" };
 afterEach(() => vi.restoreAllMocks());
 
-it("exige autenticación cuando falta el token", () => {
+it("requires authentication when the token is missing", () => {
     const next = vi.fn();
     isAuthenticated({ headers: {} }, {}, next);
     expect(next).toHaveBeenCalledWith(expect.objectContaining({ status: 401 }));
 });
 
-it.each([[admin, true], [owner, false]])("comprueba el rol de %o", (user, allowed) => {
+it.each([[admin, true], [owner, false]])("checks administrative access for %o", (user, allowed) => {
     const next = vi.fn();
     isAdmin({ user }, {}, next);
     if (allowed) expect(next).toHaveBeenCalledWith();
     else expect(next).toHaveBeenCalledWith(expect.objectContaining({ status: 403 }));
 });
 
-it("permite al autor y al administrador acceder a un parte para modificarlo", () => {
+it("allows the owner and administrators to edit a report", () => {
     expect(isOwnerOrAdmin(owner, owner._id)).toBe(true);
     expect(isOwnerOrAdmin(admin, owner._id)).toBe(true);
     expect(isOwnerOrAdmin(other, owner._id)).toBe(false);
 });
 
-it("asigna la autoría del alta desde la cuenta autenticada", async () => {
+it("assigns the authenticated user as the report author", async () => {
     const create = vi.spyOn(WorkReports, "create").mockResolvedValue({});
     await repository.create({ created_by_user_id: other._id, work_performed: "Revisión" }, owner);
     expect(create).toHaveBeenCalledWith({ created_by_user_id: owner._id, work_performed: "Revisión" });
 });
 
-it.each(["update", "modify", "remove"])("impide %s de un parte ajeno", async method => {
+it.each(["update", "modify", "remove"])("rejects %s on another user’s report", async method => {
     const report = { created_by_user_id: owner._id, save: vi.fn(), deleteOne: vi.fn() };
     vi.spyOn(WorkReports, "findById").mockResolvedValue(report);
     const operation = method === "remove" ? repository.remove("id", other) : repository[method]("id", {}, other);
@@ -43,7 +43,7 @@ it.each(["update", "modify", "remove"])("impide %s de un parte ajeno", async met
     expect(report.deleteOne).not.toHaveBeenCalled();
 });
 
-it.each([owner, admin])("permite editar y borrar, manteniendo el autor", async user => {
+it.each([owner, admin])("allows %o to edit and delete while preserving authorship", async user => {
     const report = { created_by_user_id: owner._id, set: vi.fn(), save: vi.fn(), deleteOne: vi.fn() };
     vi.spyOn(WorkReports, "findById").mockResolvedValue(report);
     await repository.update("id", { created_by_user_id: other._id, work_performed: "Revisión" }, user);

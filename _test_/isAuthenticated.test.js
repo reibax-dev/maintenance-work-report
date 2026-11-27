@@ -5,7 +5,7 @@ import { env } from "../src/config/env.js";
 import { HttpError } from "../src/utils/HttpError.js";
 import { dude, felas, mockReq, mockRes, mockNext } from "./helpers.js";
 
-// El secreto de los tests viene de vitest.config.ts
+// El secreto de los tests viene de vitest.config.js
 const sign = (payload, secret = env.JWT_SECRET) => jwt.sign(payload, secret);
 
 /** Ejecuta el middleware con una petición falsa y devuelve req y next */
@@ -16,56 +16,56 @@ function run(data = {}) {
   return { req, next };
 }
 
-describe("isAuthenticated con la cabecera Authorization", () => {
-  it("sin cabecera ni cookie → 401", () => {
+describe("isAuthenticated with the Authorization header", () => {
+  it("returns 401 without a header or cookie", () => {
     const { next } = run();
     const error = next.mock.calls[0][0];
     expect(error).toBeInstanceOf(HttpError);
     expect(error.status).toBe(401);
   });
 
-  it('cabecera sin "Bearer " → 401', () => {
+  it("returns 401 without the Bearer prefix", () => {
     const { next } = run({ headers: { authorization: sign(dude) } });
     expect(next.mock.calls[0][0].status).toBe(401);
   });
 
-  it("token firmado con otro secreto → 401 y no rellena req.user", () => {
+  it("rejects a token signed with another secret and leaves req.user unset", () => {
     const { req, next } = run({ headers: { authorization: `Bearer ${sign(dude, "otro-secreto")}` } });
     expect(next.mock.calls[0][0].status).toBe(401);
     expect(req.user).toBeUndefined();
   });
 
-  it("token caducado → 401", () => {
+  it("returns 401 for an expired token", () => {
     const expired = sign({ ...dude, exp: Math.floor(Date.now() / 1000) - 60 });
     const { next } = run({ headers: { authorization: `Bearer ${expired}` } });
     expect(next.mock.calls[0][0].status).toBe(401);
   });
 
-  it("texto que no es un token → 401", () => {
+  it("returns 401 for a malformed token", () => {
     const { next } = run({ headers: { authorization: "Bearer esto-no-es-un-token" } });
     expect(next.mock.calls[0][0].status).toBe(401);
   });
 
-  it("token válido → guarda el usuario en req.user y llama a next() sin error", () => {
+  it("sets req.user and calls next for a valid token", () => {
     const { req, next } = run({ headers: { authorization: `Bearer ${sign(dude)}` } });
     expect(req.user).toEqual(dude);
     expect(next).toHaveBeenCalledWith(); // sin argumentos = todo bien
   });
 });
 
-describe("isAuthenticated con la cookie", () => {
-  it("token válido en la cookie → guarda el usuario en req.user", () => {
+describe("isAuthenticated with a token cookie", () => {
+  it("sets req.user from a valid cookie", () => {
     const { req, next } = run({ cookies: { token: sign(dude) } });
     expect(req.user).toEqual(dude);
     expect(next).toHaveBeenCalledWith();
   });
 
-  it("token falso en la cookie → 401", () => {
+  it("returns 401 for an invalid cookie token", () => {
     const { next } = run({ cookies: { token: sign(dude, "otro-secreto") } });
     expect(next.mock.calls[0][0].status).toBe(401);
   });
 
-  it("si llegan los dos, manda la cabecera", () => {
+  it("prefers the authorization header over the cookie", () => {
     const { req } = run({
       headers: { authorization: `Bearer ${sign(dude)}` },
       cookies: { token: sign(felas) },
