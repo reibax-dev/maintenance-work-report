@@ -113,3 +113,11 @@ Retirar la carpeta `5. Borrar usuario y conservar histórico`, las variables `ow
 ### Alcance y reversión
 
 No cambia el modelo ni los partes ya guardados. La comprobación evita nuevas referencias rotas por estas rutas, pero no repara referencias anteriores que ya pudieran existir. Para revertir este paso, retirar la función `validateEquipmentId`, sus llamadas en `create` y `update`, las importaciones de `mongoose` y `equipmentRepository`, y el archivo de prueba añadido; eliminar solo esta sección del documento.
+
+## Mensaje de arranque de la API (28 de noviembre de 2026)
+
+**Solicitud aprobada:** corregir el mensaje de arranque que anunciaba `/docs` aunque esa ruta no está activada. No se ha hecho ningún commit.
+
+- `src/index.js`: el mensaje indica `/api`, el puerto interno `3000` y el puerto publicado por Docker (`APP_PORT`). Se quitó el comentario que anunciaba la documentación interactiva como disponible.
+- No se han cambiado las rutas ni se ha activado Swagger. En ejecución directa con `npm start`, la API escucha en `localhost:3000`; con Docker se accede por el puerto configurado en `APP_PORT`.
+- Para revertir, restaurar el texto anterior del `console.log` y el comentario retirado. No hay datos de MongoDB afectados.

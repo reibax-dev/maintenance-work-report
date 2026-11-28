@@ -21,7 +21,6 @@ app.use(cookieParser()); //* rellena req.cookie
 
 app.use("/api", router);
 
-//* Documentación interactiva de la API: http://localhost:3000/docs
 // app.use("/docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 //* Siempre después de las rutas, y en este orden:
@@ -33,5 +32,5 @@ await connectDB();
 
 //* Dentro del contenedor la API escucha en el 3000; APP_PORT es el puerto publicado en tu ordenador
 app.listen(3000, () => {
-  console.log(`app en marcha: http://localhost:${env.APP_PORT}/api · documentación: http://localhost:${env.APP_PORT}/docs`)});
+  console.log(`API disponible en /api (puerto 3000; puerto publicado por Docker: ${env.APP_PORT})`)});
 
