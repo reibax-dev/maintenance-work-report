@@ -158,3 +158,20 @@ Se ejecutó contra el MongoDB local de Docker, accediendo desde el Mac con `MONG
 ### Reversión y límite
 
 Para volver al comportamiento anterior habría que restaurar los archivos de código, tests, Postman y documentación citados en esta sección. Los 62 subdocumentos añadidos a MongoDB permanecen como datos históricos inocuos aunque se restaure el código; quitarlos exigiría una operación de base de datos separada y deliberada. El seed nuevo solo afecta a bases inicializadas después de este cambio. Como el borrado y la creación de partes son operaciones separadas sin transacción, todavía puede haber una carrera si se realizan simultáneamente; queda indicada en la memoria como mejora futura.
+
+## Unificación de los tests (28 de noviembre de 2026)
+
+**Solicitud aprobada:** reunir en una sola carpeta los tests relevantes para los requisitos del bootcamp. No se ha hecho ningún commit.
+
+- Los 11 archivos `*.test.js` de `_test_/` y `tests/`, junto con el auxiliar `helpers.js`, se trasladaron a `test/`. Se conservaron todas las pruebas: autenticación, roles y permisos, lógica de validación, errores, referencias e histórico. Ninguna necesita conectar con MongoDB.
+- Los dos archivos llamados `permissions.test.js` recibieron nombres distintos: `test/ownerPermissions.test.js` para la función de autoría y `test/reportPermissions.test.js` para las rutas y el repositorio de partes. El contenido de las pruebas no cambió.
+- `vitest.config.js` ahora busca expresamente `test/**/*.test.js`; `npm test` y `npm run test:watch` ejecutan solo esa carpeta.
+- Las rutas de importación siguen funcionando porque las tres carpetas estaban al mismo nivel que `src/`. Las rutas antiguas citadas en secciones anteriores de este documento describen el estado de aquellos cambios y se conservan como historial.
+
+Para revertir esta organización, mover los archivos a sus carpetas originales, devolver los dos nombres `permissions.test.js` y retirar `include` de `vitest.config.js`. No afecta a la API ni a MongoDB.
+
+### Documentación de la carpeta única de tests
+
+- `README.md`: indica que `npm test` y `npm run test:watch` usan `test/`, enlaza la carpeta y resume su cobertura.
+- `docs/memory.md`: añade `test/` a la arquitectura y explica cómo la suite satisface el mínimo de tests unitarios del bootcamp.
+- Solo cambia documentación; no hay datos de MongoDB que revertir. Para volver al texto anterior, retirar estas menciones de ambos documentos.

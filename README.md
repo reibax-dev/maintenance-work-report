@@ -66,13 +66,13 @@ Con Node en tu ordenador, la API escucha en `http://localhost:3000/api` y MongoD
 | --- | --- |
 | `npm start` | Arranca la API con Node. |
 | `npm run dev` | Reinicia la API al cambiar archivos. |
-| `npm test` | Ejecuta los tests unitarios con Vitest, sin MongoDB. |
-| `npm run test:watch` | Mantiene Vitest en observación. |
+| `npm test` | Ejecuta con Vitest los archivos `test/**/*.test.js`, sin MongoDB. |
+| `npm run test:watch` | Mantiene Vitest en observación sobre `test/`. |
 | `npm run db:backfill-equipment-location -- --dry-run` | Cuenta los partes antiguos sin ubicación histórica, sin cambiarlos. |
 | `npm run db:backfill-equipment-location` | Completa la ubicación histórica de esos partes usando el equipo actual. |
 | `npm run docs` | Genera JSDoc del código; no habilita una ruta `/docs`. |
 
-En la última revisión pasaron **54 tests en 11 archivos**. Para una comprobación manual con Postman, importa la [colección general](postman/maintenance.postman-collection.json) o la [colección de presentación](postman/presentacion.postman_collection.json) junto con su [entorno](postman/presentacion.postman_environment.json). Ambas usan `http://localhost:3004/api` por defecto; cambia `baseUrl` a `http://localhost:3000/api` si arrancas con `npm start`.
+Todas las pruebas están en [test/](test/), incluido `helpers.js` con objetos simulados para middleware y controladores. Cubren autenticación, autorización, validaciones, errores y conservación del histórico. En la última revisión pasaron **54 tests en 11 archivos**. Para una comprobación manual con Postman, importa la [colección general](postman/maintenance.postman-collection.json) o la [colección de presentación](postman/presentacion.postman_collection.json) junto con su [entorno](postman/presentacion.postman_environment.json). Ambas usan `http://localhost:3004/api` por defecto; cambia `baseUrl` a `http://localhost:3000/api` si arrancas con `npm start`.
 
 ## Datos iniciales
 

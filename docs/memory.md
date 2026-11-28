@@ -49,6 +49,7 @@ Una petición a `GET /api/workReport` pasa por el router principal, el router de
 | `src/models/` | Definir esquemas Mongoose, índices, validaciones y referencias. |
 | `src/middlewares/` | Verificar JWT, restringir acceso a admin y centralizar respuestas de error. |
 | `src/utils/` | Función de permisos de autor y clase `HttpError`. |
+| `test/` | Tests unitarios de Vitest y objetos simulados; no requiere conexión a MongoDB. |
 | `dataBase/scripts/` | Cargar datos iniciales cuando MongoDB crea un volumen vacío. |
 | `dataBase/migrations/` | Completar datos históricos de partes ya existentes sin recrear la base. |
 
@@ -89,7 +90,7 @@ El manejador de errores central convierte ID de ruta inválido y validación Mon
 
 ## 7. Testing
 
-`npm test` ejecuta Vitest **sin conectarse a MongoDB**. En la última revisión pasaron 54 tests en 11 archivos. Se prueban el middleware de autenticación y de admin con `req`, `res` y `next` simulados; la función propia `isOwnerOrAdmin`; turnos válidos e inválidos; manejo de errores; login, logout; autoría y borrado de usuarios; validación de referencias a equipos; y conservación de ubicación histórica antes del borrado. Las consultas necesarias se sustituyen con mocks.
+`npm test` ejecuta los archivos `test/**/*.test.js` con Vitest **sin conectarse a MongoDB**; `npm run test:watch` los observa mientras se edita. En la última revisión pasaron 54 tests en 11 archivos. Se prueban el middleware de autenticación y de admin con `req`, `res` y `next` simulados; la función propia `isOwnerOrAdmin`; turnos válidos e inválidos; manejo de errores; login, logout; autoría y borrado de usuarios; validación de referencias a equipos; y conservación de ubicación histórica antes del borrado. Las consultas necesarias se sustituyen con mocks. Estas pruebas cubren el mínimo del bootcamp de cuatro tests unitarios sin base de datos, incluidos autorización y lógica propia.
 
 También se hizo una comprobación manual contra MongoDB: registro y login de dos usuarios y el admin, permisos `401/403`, creación y lectura de parte, borrado del equipo y del autor por admin, conservación de `equipment_location` y `author_username`, y rechazo del token del usuario borrado. Se limpiaron las cuentas, el equipo y el parte temporales. El resultado está detallado en [cambios-permisos.md](cambios-permisos.md). Las colecciones exportadas de [Postman](../postman/) permiten repetir la demostración; no se ejecutaron con el runner de Postman durante esa comprobación.
 
