@@ -65,3 +65,38 @@ Para borrar una cuenta: `DELETE /api/users/:id` con `Authorization: Bearer <toke
 ### Reversión
 
 Desmontar `userRouter`, retirar el archivo de rutas y restaurar selectivamente `remove` en `user.repository.js` y `isAuthenticated` en `auth.middleware.js`, junto con los tests de esta sección. Los nombres ya copiados en MongoDB pueden conservarse: retirarlos no es necesario para desactivar la función y perderlos dañaría el histórico. Si una cuenta se borró después de desplegar la función, revertir código **no recupera esa cuenta**; habría que restaurarla desde una copia de seguridad.
+
+## Comprobación completa y Postman (28 de noviembre de 2026)
+
+**Solicitud aprobada:** ejecutar las comprobaciones de extremo a extremo y revisar las colecciones de Postman. No se ha hecho ningún commit.
+
+### Prueba real contra MongoDB
+
+Se arrancó la API local con `npm start` y se conectó a `maintenance_db` en Docker. Se registraron dos cuentas temporales con nombres únicos, se inició sesión con ambos nombres y con `admin`, y se usó un equipo ya existente del catálogo. Resultados observados:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Registro de dos usuarios | `201` en ambos casos |
+| Login de ambos usuarios y del admin | `200` en los tres casos |
+| Listar partes sin token | `401` |
+| Listar o borrar usuarios como `user` | `403` |
+| Consultar equipos como usuario | `200` |
+| Crear y consultar un parte como autor | `201` y `200`; `author_username` correcto |
+| Editar el parte de otro usuario | `403` |
+| Listar y borrar al autor como admin | `200` |
+| Consultar el parte tras borrar al autor | `200`; conserva `author_username` y `created_by_user_id` poblado es `null` |
+| Usar el token de la cuenta borrada | `401` |
+| Limpiar el parte y la otra cuenta de prueba | `200` en ambos borrados |
+
+Las cuentas y el parte temporales fueron eliminados al finalizar. No se creó ni borró ningún equipo durante esta prueba. La cuenta admin real y los partes anteriores no se modificaron. Esta comprobación verifica las rutas con una base real, pero no sustituye una ejecución dentro de la interfaz de Postman.
+
+### Revisión de Postman
+
+- `postman/maintenance.postman-collection.json`: se añadieron los IDs de los dos usuarios registrados, una carpeta final para crear un parte, borrar su autor como admin, comprobar el histórico y el rechazo del token, y eliminar el parte y la segunda cuenta. El equipo de prueba que crea la colección general sigue permaneciendo, porque el borrado de equipo devuelve `409`.
+- `postman/presentacion.postman_environment.json` y la colección general usan por defecto `http://localhost:3004/api`, el puerto publicado por Docker según `.env`. Si se arranca con `npm start` directamente en el Mac, cambiar `baseUrl` a `http://localhost:3000/api`.
+- `adminUsername` queda predefinido como `admin`; `adminPassword`, `password`, `demoUsername` y `demoPassword` deben rellenarse localmente. No se exportan contraseñas ni tokens reales.
+- Se validaron los JSON y la sintaxis de todos los scripts Postman: 31 peticiones en la colección general y 4 en la presentación. No hay `newman` instalado, por lo que no se ejecutó la colección exportada con el runner de Postman; el flujo equivalente sí se ejecutó con llamadas HTTP reales.
+
+### Reversión
+
+Retirar la carpeta `5. Borrar usuario y conservar histórico`, las variables `ownerId`, `otherId` y `historicalReportId`, y la captura de IDs en los dos registros de la colección general. Restablecer los valores de `baseUrl` y `adminUsername` si se desea. Este bloque de verificación no requiere revertir datos de MongoDB: los datos temporales ya se limpiaron.

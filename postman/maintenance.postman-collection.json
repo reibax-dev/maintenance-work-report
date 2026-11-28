@@ -2,16 +2,16 @@
   "info": {
     "name": "Partes de mantenimiento",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "API local. Ejecuta las carpetas en orden. Usa una base de desarrollo y una cuenta admin existente. Define adminUsername, adminPassword y password en un entorno local. Cada ejecución completa registra dos operarios nuevos y deja un equipo de prueba. Los tokens se guardan durante el flujo. La prueba de cookie de sesión usa el mismo host en todas las peticiones."
+    "description": "API local. Ejecuta las carpetas en orden. Usa una base de desarrollo y una cuenta admin existente. Define adminUsername, adminPassword y password en un entorno local. Cada ejecución registra dos operarios y crea un equipo de prueba. El flujo final verifica que el admin puede borrar usuarios sin perder el nombre del autor en los partes, y limpia los usuarios y partes de prueba. El equipo de prueba permanece porque su borrado está bloqueado (409)."
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3000/api"
+      "value": "http://localhost:3004/api"
     },
     {
       "key": "adminUsername",
-      "value": ""
+      "value": "admin"
     },
     {
       "key": "adminPassword",
@@ -43,6 +43,18 @@
     },
     {
       "key": "reportId",
+      "value": ""
+    },
+    {
+      "key": "ownerId",
+      "value": ""
+    },
+    {
+      "key": "otherId",
+      "value": ""
+    },
+    {
+      "key": "historicalReportId",
       "value": ""
     }
   ],
@@ -89,7 +101,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"ownerId\", pm.response.json().data._id);"
                 ]
               }
             }
@@ -165,7 +178,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"otherId\", pm.response.json().data._id);"
                 ]
               }
             }
@@ -902,6 +916,237 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "5. Borrar usuario y conservar histórico",
+      "item": [
+        {
+          "name": "Crear parte para comprobar el histórico",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/workReport",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"work_date\": \"2026-11-25\",\n  \"shift\": \"manana\",\n  \"responsible_group\": \"1\",\n  \"had_downtime\": false,\n  \"cause\": \"TRABAJO_ELECTRICO\",\n  \"work_performed\": \"Prueba de conservación del autor\",\n  \"equipment_id\": \"{{equipmentId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"historicalReportId\", pm.response.json().data._id);",
+                  "if (pm.response.code === 201) pm.test(\"Nombre histórico guardado\", () => pm.expect(pm.response.json().data.author_username).to.eql(\"autor-\" + pm.collectionVariables.get(\"runId\")));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Operario no puede borrar usuarios",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/users/{{otherId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Admin borra al autor",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/users/{{ownerId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Parte conserva autor tras el borrado",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workReport/{{historicalReportId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test(\"Autor conservado\", () => { const parte = pm.response.json().data; pm.expect(parte.author_username).to.eql(\"autor-\" + pm.collectionVariables.get(\"runId\")); pm.expect(parte.created_by_user_id).to.eql(null); });"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Token del usuario borrado deja de funcionar",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workReport",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Admin borra el parte de prueba histórica",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/workReport/{{historicalReportId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Admin borra el otro usuario de prueba",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/users/{{otherId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
         }
       ]
     }
