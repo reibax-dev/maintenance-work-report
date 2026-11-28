@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Define el esquema Mongoose de partes y sus datos históricos embebidos.
+ */
+
 import mongoose from "mongoose";
 
 const equipmentLocationSchema = new mongoose.Schema({

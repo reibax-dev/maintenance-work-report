@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Declara las rutas de usuarios reservadas al administrador.
+ */
+
 import { Router } from "express";
 import userController from "../../controllers/user.controller.js";
 import { isAuthenticated, isAdmin } from "../../middlewares/auth.middleware.js";

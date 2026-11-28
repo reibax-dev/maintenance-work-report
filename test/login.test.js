@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Comprueba el login por nombre de usuario y la respuesta de autenticación.
+ */
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 import bcrypt from "bcrypt";
 import authController from "../src/controllers/auth.controller.js";

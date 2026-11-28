@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Comprueba los turnos válidos e inválidos del esquema de partes.
+ */
+
 import { describe, expect, it } from "vitest";
 import { WorkReportModel } from "../src/models/workReport.model.js";
 

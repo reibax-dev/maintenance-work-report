@@ -1,8 +1,8 @@
 # Maintenance Work Report · Memoria técnica
 
-En una acería, un mismo equipo puede recibir varias intervenciones en distintos turnos. Esta API permite registrar cada trabajo como un parte independiente y consultar el catálogo de equipos y el historial de intervenciones.
+En una fábrica, un mismo equipo puede recibir varias intervenciones en distintos turnos. Esta API permite registrar cada trabajo como un parte independiente y consultar el catálogo de equipos y el historial de intervenciones.
 
-[Guía de arranque](../README.md) · [Cambios y reversión](cambios-permisos.md)
+[Guía de arranque](../README.md) · 
 
 ## 1. Descripción de la API
 

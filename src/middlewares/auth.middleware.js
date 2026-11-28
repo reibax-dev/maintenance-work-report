@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Verifica el JWT y restringe las rutas reservadas al administrador.
+ */
 
 import jwt from "jsonwebtoken";
 import {env } from "../config/env.js";

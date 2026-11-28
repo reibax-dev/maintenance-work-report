@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Agrupa los routers de autenticación, equipos, partes y usuarios bajo la API.
+ */
+
 import { Router } from "express";
 import authRouter from "./api/auth.router.js";
 import equipmentRouter from "./api/equipment.router.js";

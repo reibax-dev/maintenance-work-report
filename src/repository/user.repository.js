@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Consulta y modifica usuarios, conservando el nombre del autor antes de borrarlos.
+ */
+
 import { HttpError } from "../utils/HttpError.js";
 import { User, WorkReports } from "../models/index.js";
 

@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Comprueba si un usuario es autor de un recurso o administrador.
+ */
 
 /**
  *! El usuario que viaja en el token y que isAuthenticated guarda en req.user.

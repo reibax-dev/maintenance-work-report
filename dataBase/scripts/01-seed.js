@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Carga los equipos, partes y usuarios iniciales de forma repetible en MongoDB.
+ */
+
 // Muestra de mantenimiento eléctrico . Los identificadores fijos permiten repetir la carga.
 const locations = [
     {"center": "HORNO CUCHARA 2", "installation": "CCM", "machine": "PLC", "component": "PROCESADORA"},

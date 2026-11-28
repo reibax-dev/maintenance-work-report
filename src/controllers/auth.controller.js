@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Gestiona el registro, el login, el logout y la consulta del usuario autenticado.
+ */
+
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import userRepository from "../repository/user.repository.js";

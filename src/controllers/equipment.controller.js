@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Recibe las peticiones de equipos y devuelve las respuestas HTTP.
+ */
+
 import { HttpError } from "../utils/HttpError.js";
 import mongoose from "mongoose";
 import equipmentRepository from "../repository/equipment.repository.js"; 

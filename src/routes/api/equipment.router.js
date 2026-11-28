@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Declara las rutas de equipos y sus requisitos de autenticación y rol.
+ */
 
 import { Router } from "express";
 import equipmentApiController from "../../controllers/equipment.controller.js";

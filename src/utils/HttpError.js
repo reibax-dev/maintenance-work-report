@@ -1,4 +1,6 @@
-
+/**
+ * @fileoverview Define un error con código HTTP para la gestión centralizada de fallos.
+ */
 
 /**
  *! Un error que sabe con qué código HTTP responder.

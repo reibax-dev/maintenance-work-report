@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Comprueba la autenticación por token y la vigencia de la cuenta.
+ */
+
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import jwt from "jsonwebtoken";
 import { isAuthenticated } from "../src/middlewares/auth.middleware.js";

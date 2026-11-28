@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Completa la ubicación histórica de partes antiguos y permite simular la migración sin escribir.
+ */
+
 import mongoose from "mongoose";
 import connectDB from "../../src/config/db.js";
 import { Equipment, WorkReports } from "../../src/models/index.js";

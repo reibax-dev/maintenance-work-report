@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Comprueba los códigos HTTP del manejador central de errores.
+ */
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 import mongoose from "mongoose";
 import { errorHandler } from "../src/middlewares/error.middleware.js";

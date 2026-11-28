@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Carga y valida la configuración de entorno utilizada por la API.
+ */
 
 import "dotenv/config";  // carga el .env en process.env (no pisa las variables que ya existan)
 

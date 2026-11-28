@@ -1,4 +1,6 @@
-
+/**
+ * @fileoverview Aplica las reglas de autoría y referencia al consultar o modificar partes.
+ */
 
 import { HttpError } from "../utils/HttpError.js";
 import { isOwnerOrAdmin } from "../utils/permissions.js";

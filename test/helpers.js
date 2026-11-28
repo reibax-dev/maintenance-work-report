@@ -1,4 +1,6 @@
-
+/**
+ * @fileoverview Proporciona usuarios y objetos simulados para los tests unitarios.
+ */
 
 import { vi } from "vitest";
 

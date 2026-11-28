@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Construye la conexión a MongoDB con las variables de entorno y conecta Mongoose.
+ */
 
 import mongoose from 'mongoose';
 import {env} from "./env.js";

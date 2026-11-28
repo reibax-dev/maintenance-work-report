@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Configura Express, sus middlewares y rutas, y arranca la API tras conectar MongoDB.
+ */
 
 import { env } from "./config/env.js";
 import cors from 'cors';
@@ -5,7 +8,7 @@ import express from 'express';
 import connectDB from './config/db.js';
 import cookieParser from "cookie-parser";
 import router from "./routes/router.js";
-// import { swaggerUi, swaggerSpec } from "./config/swagger.js";
+import { swaggerUi, swaggerSpec } from "./config/swagger.js";
 import { notFound, errorHandler } from "./middlewares/error.middleware.js";
 
 
@@ -33,4 +36,3 @@ await connectDB();
 //* Dentro del contenedor la API escucha en el 3000; APP_PORT es el puerto publicado en tu ordenador
 app.listen(3000, () => {
   console.log(`API available atV /api (PORT 3000; PORT published by Docker: ${env.APP_PORT})`)});
-

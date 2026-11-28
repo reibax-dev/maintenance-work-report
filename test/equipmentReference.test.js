@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Comprueba la validación y la copia histórica de equipos en los partes.
+ */
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import workReportRepository from "../src/repository/workReport.repository.js";
 import userRepository from "../src/repository/user.repository.js";

@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Comprueba que el logout elimina la cookie de autenticación.
+ */
 
 import { describe, it, expect } from "vitest";
 import authController from "../src/controllers/auth.controller.js";

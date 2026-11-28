@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Comprueba permisos y autoría al modificar o borrar partes.
+ */
+
 import { afterEach, expect, it, vi } from "vitest";
 import { isAdmin, isAuthenticated } from "../src/middlewares/auth.middleware.js";
 import { isOwnerOrAdmin } from "../src/utils/permissions.js";

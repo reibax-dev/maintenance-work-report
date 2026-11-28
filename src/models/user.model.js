@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Define el esquema Mongoose de usuarios, credenciales y roles.
+ */
+
 import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema({

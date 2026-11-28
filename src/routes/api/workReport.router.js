@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Declara las rutas protegidas de partes de mantenimiento.
+ */
 
 import { Router } from "express";
 import workReportApiController from "../../controllers/workReport.controller.js";

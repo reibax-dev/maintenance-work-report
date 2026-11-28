@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Declara las rutas de registro, login, logout y usuario actual.
+ */
 
 import { Router } from "express";
 import authController from "../../controllers/auth.controller.js";

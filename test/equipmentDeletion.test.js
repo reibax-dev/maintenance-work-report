@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Comprueba que el borrado de equipos conserva la ubicación en los partes.
+ */
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Equipment, WorkReports } from "../src/models/index.js";
 import equipmentRepository from "../src/repository/equipment.repository.js";

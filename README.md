@@ -2,7 +2,7 @@
 
 API de partes de mantenimiento eléctrico de una acería, desarrollada con Node.js, Express, MongoDB y Mongoose. Registra intervenciones por equipo, fecha, turno y grupo responsable. Hay dos roles: `user` y `admin`.
 
-La [memoria técnica](docs/memory.md) explica el modelo de datos, la arquitectura, los permisos y las decisiones del proyecto. Los cambios recientes están registrados en [cambios-permisos.md](docs/cambios-permisos.md).
+La [memoria técnica](docs/memory.md) explica el modelo de datos, la arquitectura, los permisos y las decisiones del proyecto. 
 
 ## Requisitos
 
@@ -24,7 +24,7 @@ docker compose up --build -d
 docker compose ps
 ```
 
-La API estará en `http://localhost:3004/api` si mantuviste `APP_PORT=3004`. **Equipos y partes requieren autenticación**; una petición sin token recibe `401`.
+La API estará en `http://localhost:3004/api` . **Equipos y partes requieren autenticación**; una petición sin token recibe `401`.
 
 ### Primera consulta con `curl`
 
@@ -48,7 +48,7 @@ La primera petición devuelve el catálogo en `{ "data": [...] }`; la segunda, l
 
 ## Registro y roles
 
-Una persona nueva se registra con `username`, `email`, `password` y `passwordRepeat` en `POST /api/auth.router/register`. El servidor cifra la contraseña con bcrypt y asigna siempre el rol `user`. El login usa **nombre de usuario y contraseña**, no email, y devuelve un JWT válido durante 24 horas. El administrador inicial se crea en el [seed](dataBase/scripts/01-seed.js); no puede obtenerse el rol `admin` mediante el registro público.
+Una persona nueva se registra con `username`, `email`, `password` y `passwordRepeat` en `POST /api/auth.router/register`. El servidor cifra la contraseña con bcrypt y asigna siempre el rol `user`. El login usa **nombre de usuario y contraseña**,  y devuelve un JWT válido durante 24 horas. El administrador inicial se crea en el [seed](dataBase/scripts/01-seed.js); no puede obtenerse el rol `admin` mediante el registro público.
 
 Una cuenta autenticada puede consultar equipos y partes, crear partes y modificar o borrar los suyos. Un admin también puede crear, editar y borrar equipos, modificar cualquier parte y listar o borrar usuarios. Al borrar un equipo, los partes conservan la ubicación registrada en `equipment_location`, aunque `equipment_id` poblado pase a `null`.
 

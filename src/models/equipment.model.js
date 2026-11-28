@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Define el esquema Mongoose y las validaciones de los equipos.
+ */
+
 import mongoose from "mongoose";
 
 const equipmentSchema = new mongoose.Schema({

@@ -1,4 +1,6 @@
-
+/**
+ * @fileoverview Transforma rutas inexistentes y errores de la API en respuestas HTTP.
+ */
 
 import mongoose from "mongoose";
 import { HttpError } from "../utils/HttpError.js";

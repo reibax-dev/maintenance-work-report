@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Comprueba que el borrado de usuarios conserva el nombre del autor.
+ */
+
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { User, WorkReports } from "../src/models/index.js";
 import userRepository from "../src/repository/user.repository.js";

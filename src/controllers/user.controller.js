@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Gestiona las respuestas HTTP de consulta y borrado de usuarios.
+ */
+
 import { HttpError } from "../utils/HttpError.js";
 import mongoose from "mongoose";
 import userRepository from "../repository/user.repository.js";

@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Consulta y modifica equipos, conservando la ubicación histórica antes de borrarlos.
+ */
+
 import { HttpError } from "../utils/HttpError.js";
 
 

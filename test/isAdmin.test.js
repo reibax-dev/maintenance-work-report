@@ -1,4 +1,6 @@
-
+/**
+ * @fileoverview Comprueba el middleware que restringe el acceso al administrador.
+ */
 
 import { describe, it, expect } from "vitest";
 import { isAdmin } from "../src/middlewares/auth.middleware.js";

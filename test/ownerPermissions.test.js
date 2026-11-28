@@ -1,3 +1,6 @@
+/**
+ * @fileoverview Comprueba la función que autoriza al propietario o al administrador.
+ */
 
 import { describe, it, expect } from "vitest";
 import { Types } from "mongoose";

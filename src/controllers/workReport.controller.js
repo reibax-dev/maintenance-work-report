@@ -1,3 +1,7 @@
+/**
+ * @fileoverview Recibe las peticiones de partes de mantenimiento y devuelve las respuestas HTTP.
+ */
+
 import { HttpError } from "../utils/HttpError.js";
 import mongoose from "mongoose";
 import workReportRepository from "../repository/workReport.repository.js"; 
