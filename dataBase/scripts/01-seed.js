@@ -1,4 +1,4 @@
-// Muestra de mantenimiento eléctrico de 2013. Los identificadores fijos permiten repetir la carga.
+// Muestra de mantenimiento eléctrico . Los identificadores fijos permiten repetir la carga.
 const locations = [
     {"center": "HORNO CUCHARA 2", "installation": "CCM", "machine": "PLC", "component": "PROCESADORA"},
     {"center": "COMUNES ACERIA", "installation": "CIRCUITO CARGA MICROALEADOS", "machine": "F43", "component": "VIBRADOR"},
@@ -145,7 +145,7 @@ const archiveUser = db.users.findOneAndUpdate(
     { upsert: true, returnDocument: "after" },
 );
 
-// Administrador de demostración, siguiendo el seed de Bugpedia del profesor.
+
 // Hash bcrypt de la contraseña "administrador"; nunca se guarda en texto plano.
 // $setOnInsert evita modificar una cuenta admin que ya exista.
 db.users.updateOne(

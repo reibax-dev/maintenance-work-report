@@ -3,14 +3,14 @@ import mongoose from 'mongoose';
 import {env} from "./env.js";
 
 
-//* encodeURIComponent : si la contraseña contiene caracteres especiales ( @ , : , / , ? , # ...), MongoDB interpretarámal la URI. Codificar usuario y contraseña evita ese problema y es una práctica recomendada en cualquier cadena de conexión
+//
 
 /**
  *! Construye la cadena de conexión a partir de las variables del .env.
+ ** encodeURIComponent : si la contraseña contiene caracteres especiales ( @ , : , / , ? , # ...), MongoDB interpretarámal la URI. Codificar usuario y contraseña evita ese problema y es una práctica recomendada en cualquier cadena de conexión
  *
- ** encodeURIComponent: por si el usuario o la contraseña tienen caracteres especiales (@, :, /...).
  *
- * @returns {string} Por ejemplo: mongodb://user:1234@bugpedia-mongo:27017/bugpedia?authSource=admin
+ * @returns {string} 
  */
 
 const buildMongoUri = () => {
@@ -31,7 +31,7 @@ await mongoose.connect(buildMongoUri());
 
 console.log(`Connect to MongoDB (${env.MONGO_DB}@${env.MONGO_HOST})`);
 } catch (error) {
-console.error('Error de connection:', error.message); 
+console.error('Connection Error:', error.message); 
 process.exit(1);
 }
 };

@@ -1,6 +1,6 @@
 ##! Dockerfile (Define cómo se construye el entorno de tu aplicación)
 
-#* Usa la imagen oficial ligera de Node.js 20 basada en Debian
+#* Usa la imagen oficial ligera de Node.js 26 basada en Debian
 FROM node:26-slim
 
 #* Establece /app como directorio de trabajo dentro del contenedor

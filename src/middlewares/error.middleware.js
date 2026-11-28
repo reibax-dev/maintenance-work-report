@@ -49,7 +49,7 @@ import { HttpError } from "../utils/HttpError.js";
         return;
     }
 
-    //* 3. Id mal formado (por ejemplo /api/bugs/patata) → 400
+    //* 3. Id mal formado  → 400
     if (err instanceof mongoose.Error.CastError) {
         res.status(400).json ({ error: `"${err.value} ID is not Ok`});
         return;
@@ -68,7 +68,7 @@ import { HttpError } from "../utils/HttpError.js";
         return;
     }
 
-    //* 6. Cualquier otro error: lo vemos en la consola, pero al cliente no le damos detalles
+    //* 6. Cualquier otro error: lo vemos en la consola, pero al usuario no le damos detalles
     console.error(err);
     res.status (500).json({error: "Internal Server Error"});
 

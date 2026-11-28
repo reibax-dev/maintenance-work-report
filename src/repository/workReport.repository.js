@@ -85,6 +85,8 @@ async function findForWrite(id, user) {
     return report;
 }
 
+//! ------------- U ( UPDATE ) -------------------------------
+
 async function update(id, data, user) {
     const report = await findForWrite(id, user);
     if (!report) return null;
@@ -100,6 +102,9 @@ async function update(id, data, user) {
     report.set(workFields(data));
     return report.save();
 }
+
+
+//! ------------ D ( DELETE ) ---------------------------------
 
 async function remove(id, user) {
     const report = await findForWrite(id, user);

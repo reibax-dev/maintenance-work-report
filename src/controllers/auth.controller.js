@@ -26,10 +26,10 @@ const register = async (req, res) => {
 
   // Validamos la contraseña aquí porque Mongoose solo verá el hash (que siempre mide 60)
   if (typeof password !== "string" || password.length < 8) {
-    throw new HttpError(400, "La contraseña debe tener al menos 8 caracteres");
+    throw new HttpError(400, "The password must be at least 8 characters long.");
   }
   if (password !== passwordRepeat) {
-    throw new HttpError(400, "Las contraseñas no coinciden");
+    throw new HttpError(400, "The passwords not match");
   }
 
   const hashedPassword = await bcrypt.hash(password, 10);
@@ -57,13 +57,13 @@ const login = async (req, res) => {
 
   // Si no son texto, alguien podría enviar { "username": { "$ne": null } } (inyección NoSQL)
   if (typeof username !== "string" || !username.trim() || typeof password !== "string") {
-    throw new HttpError(400, "El nombre de usuario y la contraseña son obligatorios");
+    throw new HttpError(400, "The username and password are required.");
   }
 
   const user = await userRepository.getByUsernameForLogin(username);
   // Mismo mensaje si no existe el usuario o si la contraseña falla: no damos pistas
   if (!user || user.email === "archivo-2013@example.invalid" || !(await bcrypt.compare(password, user.password_hash))) {
-    throw new HttpError(401, "Credenciales incorrectas");
+    throw new HttpError(401, "Incorrect credentials");
   }
 
   const payload = {
@@ -101,7 +101,7 @@ const logout = (req, res) => {
 const me = async (req, res) => {
   const user = await userRepository.getById(req.user._id);
   if (!user) {
-    throw new HttpError(404, "El usuario ya no existe");
+    throw new HttpError(404, "The user not exists");
   }
   res.json({ data: user });
 };

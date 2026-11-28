@@ -27,10 +27,10 @@ app.use("/api", router);
 app.use(notFound);          //? ninguna ruta ha respondido → 404
 app.use(errorHandler);      //? el último: recibe todos los errore
 
-//* Primero la base de datos; si falla, connectDB detiene la aplicació
+//* Primero la base de datos; si falla, connectDB detiene la aplicación
 await connectDB();
 
 //* Dentro del contenedor la API escucha en el 3000; APP_PORT es el puerto publicado en tu ordenador
 app.listen(3000, () => {
-  console.log(`API disponible en /api (puerto 3000; puerto publicado por Docker: ${env.APP_PORT})`)});
+  console.log(`API available atV /api (PORT 3000; PORT published by Docker: ${env.APP_PORT})`)});
 
