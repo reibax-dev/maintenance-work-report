@@ -47,21 +47,21 @@ const register = async (req, res) => {
  * - en el body ({ token, user }), para enviarlo después en la cabecera Authorization
  * - en una cookie httpOnly "token", que el navegador guarda y envía sola
  *
- * @param {Object} req - body: email y password
+ * @param {Object} req - body: username y password
  * @param {Object} res - 200 con { token, user } y la cookie "token"
- * @throws {HttpError} 400 si email o password no son texto (evita la inyección NoSQL)
- * @throws {HttpError} 401 si el email no existe o la contraseña no coincide (mismo mensaje en los dos casos)
+ * @throws {HttpError} 400 si username o password no son texto (evita la inyección NoSQL)
+ * @throws {HttpError} 401 si el usuario no existe o la contraseña no coincide (mismo mensaje en los dos casos)
  */
 const login = async (req, res) => {
-  const { email, password } = req.body ?? {};
+  const { username, password } = req.body ?? {};
 
   // Si no son texto, alguien podría enviar { "email": { "$ne": null } } (inyección NoSQL)
-  if (typeof email !== "string" || typeof password !== "string") {
-    throw new HttpError(400, "El email y la contraseña son obligatorios");
+  if (typeof username !== "string" || !username.trim() || typeof password !== "string") {
+    throw new HttpError(400, "El nombre de usuario y la contraseña son obligatorios");
   }
 
-  const user = await userRepository.getByEmailForLogin(email);
-  // Mismo mensaje si no existe el email o si la contraseña falla: no damos pistas
+  const user = await userRepository.getByUsernameForLogin(username);
+  // Mismo mensaje si no existe el usuario o si la contraseña falla: no damos pistas
   if (!user || user.email === "archivo-2013@example.invalid" || !(await bcrypt.compare(password, user.password_hash))) {
     throw new HttpError(401, "Credenciales incorrectas");
   }

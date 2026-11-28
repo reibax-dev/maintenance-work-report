@@ -30,6 +30,10 @@ const workReportSchema = new mongoose.Schema({
 
     created_by_user_id: { type: mongoose.Schema.Types.ObjectId, 
                     ref: "User", required: true },
+
+    author_username: { type: String,
+                    trim: true,
+                    maxlength: 120 },
 }, {
     collection: "work_reports",
     timestamps: { createdAt: "created_at", updatedAt: false },

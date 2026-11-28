@@ -2,7 +2,7 @@
   "info": {
     "name": "Partes de mantenimiento",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "API local. Ejecuta las carpetas en orden. Usa una base de desarrollo y una cuenta admin existente. Define adminEmail, adminPassword y password en un entorno local. Cada ejecución completa registra dos operarios nuevos y deja un equipo de prueba. Los tokens se guardan durante el flujo. La prueba de cookie de sesión usa el mismo host en todas las peticiones."
+    "description": "API local. Ejecuta las carpetas en orden. Usa una base de desarrollo y una cuenta admin existente. Define adminUsername, adminPassword y password en un entorno local. Cada ejecución completa registra dos operarios nuevos y deja un equipo de prueba. Los tokens se guardan durante el flujo. La prueba de cookie de sesión usa el mismo host en todas las peticiones."
   },
   "variable": [
     {
@@ -10,7 +10,7 @@
       "value": "http://localhost:3000/api"
     },
     {
-      "key": "adminEmail",
+      "key": "adminUsername",
       "value": ""
     },
     {
@@ -114,7 +114,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"autor-{{runId}}@example.test\",\n  \"password\": \"{{password}}\"\n}",
+              "raw": "{\n  \"username\": \"autor-{{runId}}\",\n  \"password\": \"{{password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -190,7 +190,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"otro-{{runId}}@example.test\",\n  \"password\": \"{{password}}\"\n}",
+              "raw": "{\n  \"username\": \"otro-{{runId}}\",\n  \"password\": \"{{password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -252,7 +252,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

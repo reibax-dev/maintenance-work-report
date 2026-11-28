@@ -1,0 +1,67 @@
+# Cambios y permisos
+
+## Administrador inicial (28 de noviembre de 2026)
+
+**Solicitud aprobada:** crear un administrador inicial siguiendo el patrón del repositorio Bugpedia del profesor. No se ha hecho ningún commit; el usuario hará los commits.
+
+### Cambio realizado
+
+- `dataBase/scripts/01-seed.js`: se añade una inserción idempotente en `users` para `admin` (`admin@reibax.com`, rol `admin`). La contraseña inicial `administrador` se almacena como hash bcrypt, nunca como texto plano. Se usa `$setOnInsert` para no sobrescribir la cuenta si ya existe.
+- No se han cambiado registro, login, rutas, modelos ni permisos. El login actual sigue pidiendo **email y contraseña**, igual que el del profesor; para entrar como administrador se usa `admin@reibax.com` y `administrador`.
+
+### Alcance y estado de la base de datos
+
+El seed se ejecuta automáticamente solo al crear un volumen nuevo de MongoDB. El 28 de noviembre, con Docker en marcha, se consultó la base existente: no había ninguna cuenta con `username: admin` ni con `email: admin@reibax.com`. Se ejecutó la misma inserción idempotente en la colección `users` de la base actual. MongoDB devolvió `upsertedCount: 1`. Una consulta posterior confirmó `username: admin`, `email: admin@reibax.com`, `role: admin` y el hash bcrypt esperado. No se reinició ni borró el volumen, ni se modificaron partes u otras cuentas.
+
+### Verificación y reversión
+
+Verificar que el script tiene sintaxis válida y que el hash coincide con la contraseña inicial. Para revertir el cambio de código, retirar únicamente el bloque `db.users.updateOne` añadido al seed. Si la cuenta ya se insertó en MongoDB, su eliminación es una operación de datos separada que debe supervisarse; no borrar otros usuarios ni partes. Cambiar la contraseña inicial después de una demostración si la base va a seguir utilizándose.
+
+## Login con nombre de usuario (28 de noviembre de 2026)
+
+**Solicitud aprobada:** sustituir email por `username` en el login de `user` y `admin`. No se ha hecho ningún commit.
+
+### Cambios realizados
+
+- `src/controllers/auth.controller.js`: el login exige `username` y `password`; rechaza un nombre vacío o un tipo incorrecto con `400`. Conserva la verificación bcrypt, el JWT y la exclusión de la cuenta de archivo.
+- `src/repository/user.repository.js`: busca por `username` y carga `password_hash` solo para comprobar la contraseña. El email sigue siendo obligatorio y único en el registro, pero ya no sirve para iniciar sesión.
+- Las colecciones `postman/presentacion.postman_collection.json` y `postman/maintenance.postman-collection.json` envían `username` en los tres logins. El entorno de presentación sustituye `demoEmail` por `demoUsername`; la colección general sustituye `adminEmail` por `adminUsername`.
+- `_test_/login.test.js`: prueba el acceso con nombre y contraseña y el rechazo del email como identificador.
+
+### Uso y reversión
+
+Para entrar como administrador: `POST /api/auth.router/login` con `{"username":"admin","password":"administrador"}`. Los usuarios normales emplean el nombre que indicaron al registrarse. Hay que volver a importar el entorno y las colecciones de Postman para disponer de las nuevas variables. Para revertir este paso, restaurar selectivamente los archivos enumerados arriba y eliminar solo este bloque de documentación; la cuenta admin creada en MongoDB no necesita modificarse.
+
+## Nombre histórico del autor en partes nuevos (28 de noviembre de 2026)
+
+**Solicitud aprobada:** ejecutar únicamente el primer paso para conservar el nombre del autor en cada parte. No se ha hecho ningún commit.
+
+### Cambios realizados
+
+- `src/models/workReport.model.js`: añade `author_username` como texto del propio parte, con longitud máxima de 120 caracteres. Es opcional por ahora para que los partes existentes, que no lo tienen, sigan pudiendo leerse y editarse.
+- `src/repository/workReport.repository.js`: al crear un parte, consulta el usuario actual en MongoDB por el ID autenticado y copia su nombre a `author_username`. Rechaza la creación con `401` si esa cuenta ya no existe. El cliente no puede elegir este campo ni modificarlo mediante `PUT` o `PATCH`; `created_by_user_id` permanece como referencia para permisos y consultas.
+- `tests/permissions.test.js`: comprueba que el nombre guardado procede de la cuenta actual y que un valor enviado por el cliente no puede reemplazarlo.
+
+### Alcance y reversión
+
+Solo los **partes creados después de desplegar este cambio** tendrán `author_username`. No se ha migrado ningún parte antiguo ni se ha borrado ningún usuario. Las consultas siguen usando `populate()` para el autor; el nuevo campo aparecerá también en el documento del parte. El borrado de usuarios sigue pendiente. Para revertir este paso, quitar el campo del modelo, la lectura y asignación en el repositorio y la adaptación del test; los nombres ya guardados en MongoDB pueden dejarse como datos históricos sin afectar al esquema anterior.
+
+## Borrado de usuarios por administrador (28 de noviembre de 2026)
+
+**Solicitud aprobada:** permitir que `admin` borre usuarios sin perder el nombre del autor en los partes hechos. No se ha hecho ningún commit ni se ha borrado ninguna cuenta real durante la implementación.
+
+### Cambios realizados
+
+- `src/routes/api/user.router.js` y `src/routes/router.js`: nuevas rutas `GET /api/users`, `GET /api/users/:id` y `DELETE /api/users/:id`, todas protegidas con `isAuthenticated` e `isAdmin`. El listado permite al administrador obtener el ID de la cuenta que quiere eliminar.
+- `src/repository/user.repository.js`: antes de borrar, rellena `author_username` en los partes de esa cuenta que aún no lo tienen. Conserva el nombre ya guardado en los partes nuevos, porque corresponde al momento de creación. Si algún parte sigue sin nombre, responde `409` y no borra la cuenta. Después elimina solo el documento de usuario; no elimina partes.
+- `src/controllers/user.controller.js`: la ruta de borrado valida el ID, devuelve `404` si el usuario no existe y `200` con los datos públicos del usuario borrado si termina correctamente.
+- `src/middlewares/auth.middleware.js`: en cada petición protegida verifica que el usuario del JWT sigue existiendo en MongoDB y toma de allí su rol actual. Un token de una cuenta borrada devuelve `401`.
+- `_test_/isAuthenticated.test.js` y `_test_/userDeletion.test.js`: cubren el rechazo del token de una cuenta borrada y el orden de conservación del nombre antes del borrado.
+
+### Funcionamiento y límites
+
+Para borrar una cuenta: `DELETE /api/users/:id` con `Authorization: Bearer <token-admin>`. Un `user` recibe `403`; sin token, `401`. Los partes siguen apareciendo en `GET /api/workReport` y `GET /api/workReport/:id`, con `author_username` en el propio documento. Como `created_by_user_id` se conserva para identificar históricamente la cuenta, `populate()` devolverá `null` en ese campo tras el borrado. Los partes antiguos que carecían de `author_username` reciben el nombre que tiene la cuenta **en el momento del borrado**; no es posible reconstruir nombres anteriores si se cambiaron y no fueron registrados. La actualización de partes y el borrado son dos operaciones de MongoDB; la configuración actual no usa transacciones. Si el borrado falla después de copiar los nombres, los partes quedan enriquecidos y la cuenta permanece.
+
+### Reversión
+
+Desmontar `userRouter`, retirar el archivo de rutas y restaurar selectivamente `remove` en `user.repository.js` y `isAuthenticated` en `auth.middleware.js`, junto con los tests de esta sección. Los nombres ya copiados en MongoDB pueden conservarse: retirarlos no es necesario para desactivar la función y perderlos dañaría el histórico. Si una cuenta se borró después de desplegar la función, revertir código **no recupera esa cuenta**; habría que restaurarla desde una copia de seguridad.

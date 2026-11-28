@@ -3,8 +3,9 @@ import { isAdmin, isAuthenticated } from "../src/middlewares/auth.middleware.js"
 import { isOwnerOrAdmin } from "../src/utils/permissions.js";
 import repository from "../src/repository/workReport.repository.js";
 import { WorkReports } from "../src/models/index.js";
+import userRepository from "../src/repository/user.repository.js";
 
-const owner = { _id: "507f1f77bcf86cd799439011", role: "user" };
+const owner = { _id: "507f1f77bcf86cd799439011", role: "user", username: "owner" };
 const other = { _id: "507f1f77bcf86cd799439012", role: "user" };
 const admin = { ...other, role: "admin" };
 afterEach(() => vi.restoreAllMocks());
@@ -29,9 +30,10 @@ it("allows the owner and administrators to edit a report", () => {
 });
 
 it("assigns the authenticated user as the report author", async () => {
+    vi.spyOn(userRepository, "getById").mockResolvedValue({ _id: owner._id, username: "current-owner" });
     const create = vi.spyOn(WorkReports, "create").mockResolvedValue({});
-    await repository.create({ created_by_user_id: other._id, work_performed: "Revisión" }, owner);
-    expect(create).toHaveBeenCalledWith({ created_by_user_id: owner._id, work_performed: "Revisión" });
+    await repository.create({ created_by_user_id: other._id, author_username: "falso", work_performed: "Revisión" }, owner);
+    expect(create).toHaveBeenCalledWith({ created_by_user_id: owner._id, author_username: "current-owner", work_performed: "Revisión" });
 });
 
 it.each(["update", "modify", "remove"])("rejects %s on another user’s report", async method => {
@@ -46,7 +48,7 @@ it.each(["update", "modify", "remove"])("rejects %s on another user’s report",
 it.each([owner, admin])("allows %o to edit and delete while preserving authorship", async user => {
     const report = { created_by_user_id: owner._id, set: vi.fn(), save: vi.fn(), deleteOne: vi.fn() };
     vi.spyOn(WorkReports, "findById").mockResolvedValue(report);
-    await repository.update("id", { created_by_user_id: other._id, work_performed: "Revisión" }, user);
+    await repository.update("id", { created_by_user_id: other._id, author_username: "falso", work_performed: "Revisión" }, user);
     expect(report.set).toHaveBeenCalledWith({ work_performed: "Revisión" });
     expect(report.save).toHaveBeenCalledOnce();
     await repository.remove("id", user);

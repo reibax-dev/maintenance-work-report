@@ -1,7 +1,5 @@
 import { HttpError } from "../utils/HttpError.js";
-
-
-import { User } from "../models/index.js";
+import { User, WorkReports } from "../models/index.js";
 
 
 //! ++++++++++++ CRUD USER +++++++++++++++++++++++++++++++++
@@ -68,16 +66,31 @@ const modify    = async (id, data) => {
 
 //! ------------ D ( DELETE ) ---------------------------------
 
-//? El borrado se habilitará al conservar los datos históricos del parte.
+//? Conserva el nombre en los partes antiguos antes de eliminar la cuenta.
+const remove = async (id) => {
+    const user = await User.findById(id);
+    if (!user) return null;
 
-const remove = async () => {
-    throw new HttpError(409, "Deletion is unavailable until historical report data is preserved");
+    const missingName = {
+        created_by_user_id: user._id,
+        $or: [
+            { author_username: { $exists: false } },
+            { author_username: null },
+            { author_username: "" },
+        ],
+    };
+    await WorkReports.updateMany(missingName, { $set: { author_username: user.username } });
+    if (await WorkReports.exists(missingName)) {
+        throw new HttpError(409, "Cannot delete user while reports lack an author name");
+    }
+    await user.deleteOne();
+    return user;
 };
 
-const getByEmailForLogin = (email) => User.findOne({ email: email.trim().toLowerCase() }).select("+password_hash");
+const getByUsernameForLogin = (username) => User.findOne({ username: username.trim() }).select("+password_hash");
 
 export default {
-    getByEmailForLogin,
+    getByUsernameForLogin,
     create,
     getAll,
     getById,

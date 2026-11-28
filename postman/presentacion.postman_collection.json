@@ -48,7 +48,7 @@
               "pm.environment.unset(\"demoToken\");",
               "pm.environment.unset(\"demoEquipoId\");",
               "pm.environment.unset(\"demoParteId\");",
-              "pm.variables.set(\"demoLoginJson\", JSON.stringify({ email: pm.environment.get(\"demoEmail\"), password: pm.environment.get(\"demoPassword\") }));"
+              "pm.variables.set(\"demoLoginJson\", JSON.stringify({ username: pm.environment.get(\"demoUsername\"), password: pm.environment.get(\"demoPassword\") }));"
             ]
           }
         }

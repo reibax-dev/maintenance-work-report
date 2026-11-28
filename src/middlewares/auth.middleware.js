@@ -2,6 +2,7 @@
 import jwt from "jsonwebtoken";
 import {env } from "../config/env.js";
 import {HttpError } from "../utils/HttpError.js";
+import userRepository from "../repository/user.repository.js";
 
 
 /**
@@ -36,7 +37,7 @@ const getToken = (req) => {
  */
 
 
-const isAuthenticated = (req, res, next) => {
+const isAuthenticated = async (req, res, next) => {
     const token = getToken(req);
     if(!token) {
         return next (new HttpError (401, "Unauthorized "));
@@ -45,13 +46,14 @@ const isAuthenticated = (req, res, next) => {
     try {       
     //* verify LANZA un error si el token es falso o ha caducado
         const payload = jwt.verify(token, env.JWT_SECRET);
-        req.user = {
-            _id: payload._id,
-            role: payload.role,
-            username: payload.username
-        };
+        const user = await userRepository.getById(payload._id);
+        if (!user) return next(new HttpError(401, "Unauthorized"));
+        req.user = { _id: user._id.toString(), role: user.role, username: user.username };
         next();
-    } catch {
+    } catch (error) {
+        if (error.name !== "JsonWebTokenError" && error.name !== "TokenExpiredError" && error.name !== "CastError") {
+            return next(error);
+        }
         next (new HttpError (401, "Unauthorized  "));
     }
 };

@@ -145,6 +145,19 @@ const archiveUser = db.users.findOneAndUpdate(
     { upsert: true, returnDocument: "after" },
 );
 
+// Administrador de demostración, siguiendo el seed de Bugpedia del profesor.
+// Hash bcrypt de la contraseña "administrador"; nunca se guarda en texto plano.
+// $setOnInsert evita modificar una cuenta admin que ya exista.
+db.users.updateOne(
+    { username: "admin", email: "admin@reibax.com" },
+    { $setOnInsert: {
+        role: "admin",
+        password_hash: "$2b$10$NbjbvL8X7akP8wcNzWUsk.SuU95wxPgwAJwlPXaeKqVtsghk3HlXq",
+        created_at,
+    } },
+    { upsert: true },
+);
+
 const equipmentIds = locations.map(location => {
     const equipment = db.equipment.findOneAndUpdate(
         location,

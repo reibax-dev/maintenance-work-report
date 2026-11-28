@@ -3,6 +3,7 @@
 import { HttpError } from "../utils/HttpError.js";
 import { isOwnerOrAdmin } from "../utils/permissions.js";
 import { WorkReports } from "../models/index.js";
+import userRepository from "./user.repository.js";
 
 
 //! ++++++++++++ CRUD workReports +++++++++++++++++++++++++++++++++
@@ -24,7 +25,13 @@ function workFields(data) {
 }
 
 const create = async (data, user) => {
-    return WorkReports.create({ ...workFields(data), created_by_user_id: user._id });
+    const author = await userRepository.getById(user._id);
+    if (!author) throw new HttpError(401, "Unauthorized");
+    return WorkReports.create({
+        ...workFields(data),
+        created_by_user_id: author._id,
+        author_username: author.username,
+    });
 };
 
 //! ----------- R ( READ ) ----------------------------------

@@ -60,7 +60,7 @@ const modify = async (req, res) => {
 
 };
 
-/** Desactiva el usuario. */
+/** Elimina un usuario conservando el nombre en sus partes históricos. Solo admin. */
 const remove = async (req, res) => {
     const { id }    = req.params;
     if (!mongoose.isObjectIdOrHexString(id)) {
