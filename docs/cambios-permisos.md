@@ -100,3 +100,16 @@ Las cuentas y el parte temporales fueron eliminados al finalizar. No se creó ni
 ### Reversión
 
 Retirar la carpeta `5. Borrar usuario y conservar histórico`, las variables `ownerId`, `otherId` y `historicalReportId`, y la captura de IDs en los dos registros de la colección general. Restablecer los valores de `baseUrl` y `adminUsername` si se desea. Este bloque de verificación no requiere revertir datos de MongoDB: los datos temporales ya se limpiaron.
+
+## Validación de la referencia al equipo (28 de noviembre de 2026)
+
+**Solicitud aprobada:** impedir que un parte nuevo o editado apunte a un equipo inexistente. No se ha hecho ningún commit ni se han modificado datos de MongoDB durante este cambio.
+
+### Cambios realizados
+
+- `src/repository/workReport.repository.js`: al recibir `equipment_id` en una creación, `PUT` o `PATCH`, comprueba primero que sea un `ObjectId` válido (`400` si no lo es) y luego busca el equipo (`404` si no existe). Solo guarda el parte tras ambas comprobaciones. En las ediciones se verifica antes que el usuario sea autor o admin; una persona sin permiso recibe `403` sin consultar el equipo. Si el campo no se envía al crear, la validación `required` de Mongoose sigue devolviendo `400`.
+- `tests/equipmentReference.test.js`: cinco casos unitarios, sin MongoDB, comprueban ID inválido, equipo inexistente, equipo válido, rechazo de la edición con referencia inexistente y prioridad del permiso de autor. La batería completa terminó con 49 tests correctos en 10 archivos.
+
+### Alcance y reversión
+
+No cambia el modelo ni los partes ya guardados. La comprobación evita nuevas referencias rotas por estas rutas, pero no repara referencias anteriores que ya pudieran existir. Para revertir este paso, retirar la función `validateEquipmentId`, sus llamadas en `create` y `update`, las importaciones de `mongoose` y `equipmentRepository`, y el archivo de prueba añadido; eliminar solo esta sección del documento.

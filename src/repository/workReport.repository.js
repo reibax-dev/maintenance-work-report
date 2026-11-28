@@ -4,6 +4,8 @@ import { HttpError } from "../utils/HttpError.js";
 import { isOwnerOrAdmin } from "../utils/permissions.js";
 import { WorkReports } from "../models/index.js";
 import userRepository from "./user.repository.js";
+import equipmentRepository from "./equipment.repository.js";
+import mongoose from "mongoose";
 
 
 //! ++++++++++++ CRUD workReports +++++++++++++++++++++++++++++++++
@@ -24,9 +26,21 @@ function workFields(data) {
     return fields;
 }
 
+async function validateEquipmentId(id) {
+    if (!mongoose.isObjectIdOrHexString(id)) {
+        throw new HttpError(400, "Invalid equipment ID");
+    }
+    if (!await equipmentRepository.getById(id)) {
+        throw new HttpError(404, "Equipment Not Found");
+    }
+}
+
 const create = async (data, user) => {
     const author = await userRepository.getById(user._id);
     if (!author) throw new HttpError(401, "Unauthorized");
+    if (Object.hasOwn(data ?? {}, "equipment_id")) {
+        await validateEquipmentId(data.equipment_id);
+    }
     return WorkReports.create({
         ...workFields(data),
         created_by_user_id: author._id,
@@ -63,6 +77,9 @@ async function findForWrite(id, user) {
 async function update(id, data, user) {
     const report = await findForWrite(id, user);
     if (!report) return null;
+    if (Object.hasOwn(data ?? {}, "equipment_id")) {
+        await validateEquipmentId(data.equipment_id);
+    }
     report.set(workFields(data));
     return report.save();
 }
