@@ -1,7 +1,7 @@
 import { HttpError } from "../utils/HttpError.js";
 
 
-import { Equipment } from "../models/index.js";
+import { Equipment, WorkReports } from "../models/index.js";
 
 
 //! ++++++++++++ CRUD equipment +++++++++++++++++++++++++++++++++
@@ -76,10 +76,29 @@ const modify        = async (id, data) => {
 
 //! ------------ D ( DELETE ) ---------------------------------
 
-//? El borrado se habilitará al conservar los datos históricos del parte.
-
-const remove = async () => {
-    throw new HttpError(409, "Deletion is unavailable until historical report data is preserved");
+//? Completa la ubicación en partes antiguos antes de borrar el equipo.
+const remove = async (id) => {
+    const equipment = await Equipment.findById(id);
+    if (!equipment) return null;
+    const missingLocation = {
+        equipment_id: equipment._id,
+        $or: [
+            { equipment_location: { $exists: false } },
+            { equipment_location: null },
+        ],
+    };
+    const location = {
+        center: equipment.center,
+        installation: equipment.installation,
+        machine: equipment.machine,
+        component: equipment.component ?? "",
+    };
+    await WorkReports.updateMany(missingLocation, { $set: { equipment_location: location } });
+    if (await WorkReports.exists(missingLocation)) {
+        throw new HttpError(409, "Cannot delete equipment while reports lack its historical location");
+    }
+    await equipment.deleteOne();
+    return equipment;
 };
 
 export default {

@@ -30,19 +30,30 @@ async function validateEquipmentId(id) {
     if (!mongoose.isObjectIdOrHexString(id)) {
         throw new HttpError(400, "Invalid equipment ID");
     }
-    if (!await equipmentRepository.getById(id)) {
+    const equipment = await equipmentRepository.getById(id);
+    if (!equipment) {
         throw new HttpError(404, "Equipment Not Found");
     }
+    return equipment;
 }
+
+const equipmentLocation = equipment => ({
+    center: equipment.center,
+    installation: equipment.installation,
+    machine: equipment.machine,
+    component: equipment.component ?? "",
+});
 
 const create = async (data, user) => {
     const author = await userRepository.getById(user._id);
     if (!author) throw new HttpError(401, "Unauthorized");
+    let equipment;
     if (Object.hasOwn(data ?? {}, "equipment_id")) {
-        await validateEquipmentId(data.equipment_id);
+        equipment = await validateEquipmentId(data.equipment_id);
     }
     return WorkReports.create({
         ...workFields(data),
+        ...(equipment ? { equipment_location: equipmentLocation(equipment) } : {}),
         created_by_user_id: author._id,
         author_username: author.username,
     });
@@ -78,7 +89,13 @@ async function update(id, data, user) {
     const report = await findForWrite(id, user);
     if (!report) return null;
     if (Object.hasOwn(data ?? {}, "equipment_id")) {
-        await validateEquipmentId(data.equipment_id);
+        const equipment = await validateEquipmentId(data.equipment_id);
+        if (!report.equipment_location || report.equipment_id.toString() !== data.equipment_id.toString()) {
+            report.set({ equipment_location: equipmentLocation(equipment) });
+        }
+    } else if (!report.equipment_location) {
+        const equipment = await equipmentRepository.getById(report.equipment_id);
+        if (equipment) report.set({ equipment_location: equipmentLocation(equipment) });
     }
     report.set(workFields(data));
     return report.save();

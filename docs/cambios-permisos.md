@@ -132,3 +132,29 @@ No cambia el modelo ni los partes ya guardados. La comprobación evita nuevas re
 - La ruta real de autenticación se documenta como `/api/auth.router`, no `/api/auth`. `DELETE /api/equipment/:id` figura como bloqueada con `409`.
 
 Para revertir este bloque, restaurar selectivamente las versiones anteriores de `README.md`, `docs/memory.md` y los comentarios de `src/controllers/auth.controller.js` y `src/routes/api/auth.router.js`, y retirar solo esta sección. No hay cambios de base de datos que revertir.
+
+## Histórico y borrado de equipos (28 de noviembre de 2026)
+
+**Solicitud aprobada:** resolver el punto 2: permitir que el admin borre equipos sin perder la ubicación registrada en los partes, y documentar el cambio. No se ha hecho ningún commit; los hará el propietario del repositorio.
+
+### Código y datos nuevos
+
+- `src/models/workReport.model.js`: añade el subdocumento `equipment_location` con `center`, `installation`, `machine` y `component`. El campo es opcional en el esquema para poder leer partes anteriores a la migración.
+- `src/repository/workReport.repository.js`: comprueba la existencia del equipo y copia su ubicación al crear el parte. Al editar otros campos mantiene la copia original; si se cambia `equipment_id`, copia la ubicación del equipo nuevo. Si un parte antiguo carece de la copia, la completa al editarlo.
+- `src/repository/equipment.repository.js`: antes de borrar un equipo, completa `equipment_location` en sus partes que aún no la tengan y comprueba que no quede ninguno sin ella. Después borra el equipo. Una imposibilidad de completar el histórico devuelve `409`, sin borrar el equipo. La ruta sigue reservada al admin.
+- `src/controllers/equipment.controller.js`: corrige el JSDoc para describir el borrado real.
+- `dataBase/scripts/01-seed.js`: los 62 partes importados en una base nueva incluyen su ubicación histórica desde el inicio.
+- `dataBase/migrations/backfill-equipment-location.js` y `package.json`: incorporan `npm run db:backfill-equipment-location -- --dry-run` para inspección y `npm run db:backfill-equipment-location` para completar partes antiguos. La migración solo procesa documentos sin `equipment_location` y se puede repetir. Usa las variables de conexión del proyecto.
+- `tests/equipmentReference.test.js`, `tests/equipmentDeletion.test.js` y `tests/permissions.test.js`: comprueban la copia al crear, su conservación o actualización al editar, el orden de completar antes de borrar y el rechazo del borrado si no se conserva el histórico y la conservación de autoría. El fixture de permisos incluye la ubicación histórica para representar un parte nuevo.
+- `postman/maintenance.postman-collection.json`: sustituye la petición que esperaba `409` por el borrado admin del equipo de prueba, seguido de la consulta del parte histórico, que debe conservar `equipment_location` aunque `equipment_id` poblado sea `null`.
+- `README.md` y `docs/memory.md`: explican el nuevo comportamiento, los comandos de migración, las respuestas y la limitación de datos históricos.
+
+### Migración ejecutada y comprobaciones
+
+Se ejecutó contra el MongoDB local de Docker, accediendo desde el Mac con `MONGO_HOST=127.0.0.1`. La simulación encontró **62 partes** sin ubicación y **0 equipos ausentes**. La ejecución completó **62 partes**, sin omisiones. Una segunda simulación encontró **0 pendientes**. No se borraron equipos ni partes anteriores durante la migración. La ubicación copiada corresponde al estado del equipo en el momento de migrar; si se editó antes, no es posible recuperar una ubicación anterior no registrada.
+
+`npm test` terminó con **54 tests correctos en 11 archivos**, sin conectar a MongoDB. Una prueba real de la API confirmó registro y login de dos usuarios, login admin, `401` sin token, `403` para rutas admin o parte ajeno, creación de equipo y parte, borrado admin del equipo con `200`, lectura posterior del parte con `equipment_location` intacto y `equipment_id` poblado en `null`, borrado admin del autor con `author_username` intacto y token antiguo rechazado con `401`. Solo se usaron y limpiaron datos temporales de esa prueba. La colección de Postman se actualizó, pero no se ejecutó con su runner.
+
+### Reversión y límite
+
+Para volver al comportamiento anterior habría que restaurar los archivos de código, tests, Postman y documentación citados en esta sección. Los 62 subdocumentos añadidos a MongoDB permanecen como datos históricos inocuos aunque se restaure el código; quitarlos exigiría una operación de base de datos separada y deliberada. El seed nuevo solo afecta a bases inicializadas después de este cambio. Como el borrado y la creación de partes son operaciones separadas sin transacción, todavía puede haber una carrera si se realizan simultáneamente; queda indicada en la memoria como mejora futura.

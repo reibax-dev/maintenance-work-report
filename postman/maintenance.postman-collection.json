@@ -2,7 +2,7 @@
   "info": {
     "name": "Partes de mantenimiento",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "API local. Ejecuta las carpetas en orden. Usa una base de desarrollo y una cuenta admin existente. Define adminUsername, adminPassword y password en un entorno local. Cada ejecución registra dos operarios y crea un equipo de prueba. El flujo final verifica que el admin puede borrar usuarios sin perder el nombre del autor en los partes, y limpia los usuarios y partes de prueba. El equipo de prueba permanece porque su borrado está bloqueado (409)."
+    "description": "API local. Ejecuta las carpetas en orden. Usa una base de desarrollo y una cuenta admin existente. Define adminUsername, adminPassword y password en un entorno local. Cada ejecución registra dos operarios, crea un equipo y dos partes de prueba. El flujo final borra el equipo y el autor, verifica que el parte conserva ubicación y nombre históricos, y limpia los usuarios y partes temporales."
   },
   "variable": [
     {
@@ -844,36 +844,6 @@
           }
         },
         {
-          "name": "Borrado de equipo pendiente (409)",
-          "request": {
-            "method": "DELETE",
-            "url": "{{baseUrl}}/equipment/{{equipmentId}}",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{adminToken}}"
-              }
-            ],
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
-                ]
-              }
-            }
-          ],
-          "protocolProfileBehavior": {
-            "disableCookies": true
-          }
-        },
-        {
           "name": "Cerrar sesión de cookie",
           "request": {
             "method": "POST",
@@ -959,6 +929,67 @@
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
                   "if (pm.response.code === 201) pm.collectionVariables.set(\"historicalReportId\", pm.response.json().data._id);",
                   "if (pm.response.code === 201) pm.test(\"Nombre histórico guardado\", () => pm.expect(pm.response.json().data.author_username).to.eql(\"autor-\" + pm.collectionVariables.get(\"runId\")));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Admin borra el equipo de prueba",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/equipment/{{equipmentId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Parte conserva ubicación tras borrar equipo",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workReport/{{historicalReportId}}",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test(\"Ubicación conservada\", () => { const parte = pm.response.json().data; pm.expect(parte.equipment_id).to.eql(null); pm.expect(parte.equipment_location).to.include.keys(\"center\", \"installation\", \"machine\", \"component\"); });"
                 ]
               }
             }

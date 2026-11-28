@@ -56,7 +56,7 @@ const modify = async (req, res) => {
 
 };
 
-/** Desactiva el equipo. */
+/** Elimina un equipo conservando su ubicación en los partes. Solo admin. */
 const remove = async (req, res) => {
     const { id }    = req.params;
     if (!mongoose.isObjectIdOrHexString(id)) {

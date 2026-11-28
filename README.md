@@ -50,7 +50,7 @@ La primera petición devuelve el catálogo en `{ "data": [...] }`; la segunda, l
 
 Una persona nueva se registra con `username`, `email`, `password` y `passwordRepeat` en `POST /api/auth.router/register`. El servidor cifra la contraseña con bcrypt y asigna siempre el rol `user`. El login usa **nombre de usuario y contraseña**, no email, y devuelve un JWT válido durante 24 horas. El administrador inicial se crea en el [seed](dataBase/scripts/01-seed.js); no puede obtenerse el rol `admin` mediante el registro público.
 
-Una cuenta autenticada puede consultar equipos y partes, crear partes y modificar o borrar los suyos. Un admin también puede crear y editar equipos, modificar cualquier parte y listar o borrar usuarios. El borrado de equipos está bloqueado con `409` hasta conservar su ubicación histórica en los partes.
+Una cuenta autenticada puede consultar equipos y partes, crear partes y modificar o borrar los suyos. Un admin también puede crear, editar y borrar equipos, modificar cualquier parte y listar o borrar usuarios. Al borrar un equipo, los partes conservan la ubicación registrada en `equipment_location`, aunque `equipment_id` poblado pase a `null`.
 
 ## Ejecución directa y tests
 
@@ -68,10 +68,14 @@ Con Node en tu ordenador, la API escucha en `http://localhost:3000/api` y MongoD
 | `npm run dev` | Reinicia la API al cambiar archivos. |
 | `npm test` | Ejecuta los tests unitarios con Vitest, sin MongoDB. |
 | `npm run test:watch` | Mantiene Vitest en observación. |
+| `npm run db:backfill-equipment-location -- --dry-run` | Cuenta los partes antiguos sin ubicación histórica, sin cambiarlos. |
+| `npm run db:backfill-equipment-location` | Completa la ubicación histórica de esos partes usando el equipo actual. |
 | `npm run docs` | Genera JSDoc del código; no habilita una ruta `/docs`. |
 
-En la última revisión pasaron **49 tests en 10 archivos**. Para una comprobación manual con Postman, importa la [colección general](postman/maintenance.postman-collection.json) o la [colección de presentación](postman/presentacion.postman_collection.json) junto con su [entorno](postman/presentacion.postman_environment.json). Ambas usan `http://localhost:3004/api` por defecto; cambia `baseUrl` a `http://localhost:3000/api` si arrancas con `npm start`.
+En la última revisión pasaron **54 tests en 11 archivos**. Para una comprobación manual con Postman, importa la [colección general](postman/maintenance.postman-collection.json) o la [colección de presentación](postman/presentacion.postman_collection.json) junto con su [entorno](postman/presentacion.postman_environment.json). Ambas usan `http://localhost:3004/api` por defecto; cambia `baseUrl` a `http://localhost:3000/api` si arrancas con `npm start`.
 
 ## Datos iniciales
 
 MongoDB ejecuta [dataBase/scripts/01-seed.js](dataBase/scripts/01-seed.js) solo al inicializar un volumen vacío. Carga **69 equipos y 62 partes** de la muestra de 2013, una cuenta de archivo que no puede iniciar sesión y el administrador de demostración. Cada parte tiene su propio identificador; varios partes pueden referirse al mismo equipo. No borres el volumen para repetir el seed si quieres conservar tus datos.
+
+Si la base ya tenía partes antes de incorporar `equipment_location`, ejecuta la migración de la tabla anterior con la misma configuración de MongoDB que usa la API. Desde el Mac con el MongoDB de Docker publicado: `MONGO_HOST=127.0.0.1 npm run db:backfill-equipment-location`. La migración es repetible: solo actualiza los partes a los que les falta ese campo. Usa la ubicación **actual** del equipo, por lo que no puede reconstruir ubicaciones anteriores si el equipo se editó antes de migrar.

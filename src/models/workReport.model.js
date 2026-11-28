@@ -1,5 +1,12 @@
 import mongoose from "mongoose";
 
+const equipmentLocationSchema = new mongoose.Schema({
+    center: { type: String, required: true, trim: true, maxlength: 160 },
+    installation: { type: String, required: true, trim: true, maxlength: 180 },
+    machine: { type: String, required: true, trim: true, maxlength: 180 },
+    component: { type: String, trim: true, maxlength: 180, default: "" },
+}, { _id: false });
+
 const workReportSchema = new mongoose.Schema({
 
     work_date: {    type: Date, 
@@ -27,6 +34,8 @@ const workReportSchema = new mongoose.Schema({
 
     equipment_id: { type: mongoose.Schema.Types.ObjectId, 
                     ref: "Equipment", required: true },
+
+    equipment_location: { type: equipmentLocationSchema },
 
     created_by_user_id: { type: mongoose.Schema.Types.ObjectId, 
                     ref: "User", required: true },

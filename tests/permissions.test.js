@@ -46,7 +46,7 @@ it.each(["update", "modify", "remove"])("rejects %s on another user’s report",
 });
 
 it.each([owner, admin])("allows %o to edit and delete while preserving authorship", async user => {
-    const report = { created_by_user_id: owner._id, set: vi.fn(), save: vi.fn(), deleteOne: vi.fn() };
+    const report = { created_by_user_id: owner._id, equipment_location: { machine: "Motor" }, set: vi.fn(), save: vi.fn(), deleteOne: vi.fn() };
     vi.spyOn(WorkReports, "findById").mockResolvedValue(report);
     await repository.update("id", { created_by_user_id: other._id, author_username: "falso", work_performed: "Revisión" }, user);
     expect(report.set).toHaveBeenCalledWith({ work_performed: "Revisión" });

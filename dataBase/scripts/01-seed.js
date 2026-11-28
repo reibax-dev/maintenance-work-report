@@ -174,6 +174,12 @@ for (const { id, equipmentIndex, ...report } of reports) {
             ...report,
             work_date: new Date(report.work_date + "T00:00:00.000Z"),
             equipment_id: equipmentIds[equipmentIndex],
+            equipment_location: {
+                center: locations[equipmentIndex].center,
+                installation: locations[equipmentIndex].installation,
+                machine: locations[equipmentIndex].machine,
+                component: locations[equipmentIndex].component ?? "",
+            },
             created_by_user_id: archiveUser._id,
             created_at,
         } },

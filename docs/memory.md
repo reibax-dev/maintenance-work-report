@@ -28,13 +28,13 @@ erDiagram
 | --- | --- |
 | `users` | `username` y `email` obligatorios y únicos; email en minúsculas; `password_hash` obligatorio y excluido de consultas normales y JSON; `role` limitado a `user` o `admin`. |
 | `equipment` | `center`, `installation` y `machine` obligatorios; `component` opcional; índice único sobre la combinación de los cuatro campos. |
-| `work_reports` | `work_date`, `shift`, `responsible_group`, `had_downtime`, `cause`, `work_performed`, `equipment_id` y `created_by_user_id` obligatorios; `author_username` como copia del nombre del autor en los partes nuevos. |
+| `work_reports` | `work_date`, `shift`, `responsible_group`, `had_downtime`, `cause`, `work_performed`, `equipment_id` y `created_by_user_id` obligatorios; `author_username` y `equipment_location` guardan el nombre del autor y la ubicación del equipo del momento de creación. |
 
 `shift` acepta `manana`, `tarde` o `noche`; `responsible_group` acepta `1` a `5`, `D` o `JA`; `cause` acepta `AVERIA_ELECTRICA` o `TRABAJO_ELECTRICO`. `work_performed` admite hasta 5.000 caracteres.
 
-Los atributos de la intervención están **embebidos** como campos del parte porque solo tienen sentido dentro de él y se consultan juntos. El equipo y el usuario están **referenciados** porque son entidades independientes. Al crear un parte, la API copia el nombre actual del usuario a `author_username`; así puede seguir mostrándolo si un admin elimina esa cuenta. En partes anteriores sin ese campo, el borrado del usuario lo rellena antes de eliminarlo. Si el usuario cambió de nombre antes de ese momento, el nombre anterior no puede reconstruirse.
+Los atributos de la intervención están **embebidos** como campos del parte porque solo tienen sentido dentro de él y se consultan juntos. El equipo y el usuario están **referenciados** porque son entidades independientes. Al crear un parte, la API copia el nombre actual del usuario a `author_username` y los campos `center`, `installation`, `machine` y `component` del equipo a `equipment_location`. Así conserva los datos del trabajo aunque el admin elimine después la cuenta o el equipo. Al editar otros campos del parte se mantienen ambas copias; si se cambia `equipment_id`, la ubicación se actualiza a la del nuevo equipo.
 
-La ubicación del equipo **no se copia** en el parte: `populate()` muestra la ubicación actual. Editar un equipo cambia lo que muestran los partes antiguos. Por ello, `DELETE /api/equipment/:id` está bloqueado con `409` hasta que se conserve una ubicación histórica.
+Los partes anteriores a esta función pueden carecer de esas copias. El borrado del usuario o equipo completa el dato que falte antes de eliminar el documento. También hay una migración repetible para completar `equipment_location` de forma anticipada. En ambos casos se usa el dato **actual** de la entidad: un nombre o una ubicación anterior que se cambió sin quedar registrada no se puede reconstruir. `populate()` muestra los datos actuales mientras existe la entidad; tras borrarla devuelve `null`, y las copias del parte siguen disponibles.
 
 ## 4. Arquitectura
 
@@ -50,6 +50,7 @@ Una petición a `GET /api/workReport` pasa por el router principal, el router de
 | `src/middlewares/` | Verificar JWT, restringir acceso a admin y centralizar respuestas de error. |
 | `src/utils/` | Función de permisos de autor y clase `HttpError`. |
 | `dataBase/scripts/` | Cargar datos iniciales cuando MongoDB crea un volumen vacío. |
+| `dataBase/migrations/` | Completar datos históricos de partes ya existentes sin recrear la base. |
 
 La lógica de negocio se encuentra principalmente en `src/repository/` y `src/utils/`; este proyecto no tiene una carpeta `services/` independiente.
 
@@ -59,7 +60,7 @@ La lógica de negocio se encuentra principalmente en `src/repository/` y `src/ut
 
 `POST /api/auth.router/login` pide **username y contraseña**. Tras verificar bcrypt entrega un JWT de 24 horas en `data.token` y en una cookie `httpOnly`. El middleware acepta `Authorization: Bearer <token>` o esa cookie, verifica la firma y busca la cuenta actual en MongoDB. Si fue borrada, devuelve `401`; toma el rol vigente de la cuenta, de modo que un cambio de rol no depende del rol antiguo del token.
 
-Equipos y partes requieren autenticación. Solo un admin crea o edita equipos y lista o borra usuarios. Un usuario puede crear partes y solo él o un admin pueden modificar o borrar los suyos. El autor y `author_username` se toman del servidor; no pueden elegirse ni cambiarse desde el body. El borrado de usuarios conserva los partes, pero la referencia poblada `created_by_user_id` queda en `null` tras eliminar la cuenta. La cuenta de archivo de 2013 no puede iniciar sesión.
+Equipos y partes requieren autenticación. Solo un admin crea, edita o borra equipos y lista o borra usuarios. Un usuario puede crear partes y solo él o un admin pueden modificar o borrar los suyos. El autor, `author_username` y `equipment_location` se toman del servidor; no pueden elegirse ni cambiarse desde el body. El borrado de usuarios o equipos conserva los partes, pero la referencia poblada correspondiente queda en `null` tras eliminar la entidad. La cuenta de archivo de 2013 no puede iniciar sesión.
 
 ## 6. Endpoints y respuestas
 
@@ -75,7 +76,7 @@ El prefijo real de autenticación es **`/api/auth.router`**. `A` significa cualq
 | `GET /api/equipment/:id` | A | `200`, equipo. |
 | `POST /api/equipment` | Admin | `201`, equipo creado. |
 | `PUT /api/equipment/:id`, `PATCH /api/equipment/:id` | Admin | `200`, equipo editado. |
-| `DELETE /api/equipment/:id` | Admin | `409`: borrado bloqueado para conservar el histórico. |
+| `DELETE /api/equipment/:id` | Admin | `200`, equipo borrado; partes y ubicación histórica conservados. |
 | `GET /api/workReport` | A | `200`, lista de partes. |
 | `GET /api/workReport/:id` | A | `200`, parte. |
 | `POST /api/workReport` | A | `201`, parte creado. |
@@ -84,13 +85,13 @@ El prefijo real de autenticación es **`/api/auth.router`**. `A` significa cualq
 | `GET /api/users`, `GET /api/users/:id` | Admin | `200`, lista o detalle de usuarios. |
 | `DELETE /api/users/:id` | Admin | `200`, usuario borrado; partes conservados. |
 
-El manejador de errores central convierte ID de ruta inválido y validación Mongoose en `400`, falta de autenticación en `401`, falta de permisos en `403`, recurso inexistente en `404`, conflicto de unicidad o borrado bloqueado en `409`, y fallos imprevistos en `500`. Un `equipment_id` mal formado al crear o editar parte devuelve `400`; uno bien formado que no existe devuelve `404`.
+El manejador de errores central convierte ID de ruta inválido y validación Mongoose en `400`, falta de autenticación en `401`, falta de permisos en `403`, recurso inexistente en `404`, conflicto de unicidad o imposibilidad de completar el histórico antes de borrar en `409`, y fallos imprevistos en `500`. Un `equipment_id` mal formado al crear o editar parte devuelve `400`; uno bien formado que no existe devuelve `404`.
 
 ## 7. Testing
 
-`npm test` ejecuta Vitest **sin conectarse a MongoDB**. En la última revisión pasaron 49 tests en 10 archivos. Se prueban el middleware de autenticación y de admin con `req`, `res` y `next` simulados; la función propia `isOwnerOrAdmin`; turnos válidos e inválidos; manejo de errores; login, logout; autoría y borrado de usuarios; y validación de referencias a equipos. Las consultas necesarias se sustituyen con mocks.
+`npm test` ejecuta Vitest **sin conectarse a MongoDB**. En la última revisión pasaron 54 tests en 11 archivos. Se prueban el middleware de autenticación y de admin con `req`, `res` y `next` simulados; la función propia `isOwnerOrAdmin`; turnos válidos e inválidos; manejo de errores; login, logout; autoría y borrado de usuarios; validación de referencias a equipos; y conservación de ubicación histórica antes del borrado. Las consultas necesarias se sustituyen con mocks.
 
-También se hizo una comprobación manual contra MongoDB: registro y login de dos usuarios y el admin, permisos `401/403`, creación y lectura de parte, borrado del autor por admin, conservación de `author_username` y rechazo del token del usuario borrado. Se limpiaron las cuentas y el parte temporales. El resultado está detallado en [cambios-permisos.md](cambios-permisos.md). Las colecciones exportadas de [Postman](../postman/) permiten repetir la demostración; no se ejecutaron con el runner de Postman durante esa comprobación.
+También se hizo una comprobación manual contra MongoDB: registro y login de dos usuarios y el admin, permisos `401/403`, creación y lectura de parte, borrado del equipo y del autor por admin, conservación de `equipment_location` y `author_username`, y rechazo del token del usuario borrado. Se limpiaron las cuentas, el equipo y el parte temporales. El resultado está detallado en [cambios-permisos.md](cambios-permisos.md). Las colecciones exportadas de [Postman](../postman/) permiten repetir la demostración; no se ejecutaron con el runner de Postman durante esa comprobación.
 
 ## 8. Retos y soluciones
 
@@ -100,9 +101,10 @@ También se hizo una comprobación manual contra MongoDB: registro y login de do
 
 **Integridad de la referencia a equipo.** Un `ObjectId` puede tener formato correcto sin señalar ningún documento. El repositorio comprueba la existencia del equipo antes de guardar un parte nuevo o cambiar su referencia.
 
+**Histórico de equipos.** Los partes nuevos y el seed guardan una copia de la ubicación. Para una base ya existente, `npm run db:backfill-equipment-location -- --dry-run` informa de cuántos partes faltan y `npm run db:backfill-equipment-location` los completa. Antes de borrar un equipo, el repositorio completa las copias que todavía falten y verifica que ninguna quede vacía. La migración de la base local completó 62 partes y una segunda ejecución no encontró pendientes.
+
 ## 9. Mejoras futuras
 
-- Guardar la ubicación del equipo en cada parte en el momento de la intervención, migrar el histórico y después decidir si habilitar el borrado de equipos.
 - Filtrar partes por equipo, turno o fecha; ordenar y paginar los resultados.
 - Publicar un contrato OpenAPI y una página Swagger. La ruta `/docs` no está activa.
-- Reducir la posibilidad de una carrera entre la creación de un parte y el borrado simultáneo de su autor. En un despliegue concurrente, se necesitaría coordinar ambas operaciones.
+- Reducir la posibilidad de una carrera entre la creación de un parte y el borrado simultáneo de su autor o equipo. En un despliegue concurrente, se necesitaría coordinar ambas operaciones.
