@@ -21,9 +21,6 @@ const equipmentSchema = new mongoose.Schema({
                     maxlength: 180, 
                     default: "" },
 
-    is_active: {    type: Boolean,  
-                    required: true, 
-                    default: true },
 }, {
     collection: "equipment",
     timestamps: { createdAt: "created_at", updatedAt: false },

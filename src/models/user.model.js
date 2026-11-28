@@ -28,11 +28,6 @@ const userSchema = new mongoose.Schema({
         default: "user",
         required: true,
     },
-    is_active: {
-        type: Boolean,
-        default: true,
-        required: true,
-    },
 }, {
     timestamps: {
         createdAt: "created_at",

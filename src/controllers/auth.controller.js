@@ -62,7 +62,7 @@ const login = async (req, res) => {
 
   const user = await userRepository.getByEmailForLogin(email);
   // Mismo mensaje si no existe el email o si la contraseña falla: no damos pistas
-  if (!user || !user.is_active || !(await bcrypt.compare(password, user.password_hash))) {
+  if (!user || user.email === "archivo-2013@example.invalid" || !(await bcrypt.compare(password, user.password_hash))) {
     throw new HttpError(401, "Credenciales incorrectas");
   }
 

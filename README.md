@@ -32,7 +32,7 @@ Con el puerto del ejemplo, la última petición devuelve un objeto JSON con el c
 
 ## Datos para la primera consulta
 
-Al inicializar un volumen vacío, MongoDB ejecuta el [script de carga](dataBase/scripts/01-seed.js). La muestra de 2013 contiene **69 equipos y 62 partes**. Cada parte conserva su propio identificador y varios trabajos pueden corresponder al mismo equipo. Una cuenta de archivo inactiva identifica los registros históricos. Un volumen ya inicializado conserva sus datos al reiniciar.
+Al inicializar un volumen vacío, MongoDB ejecuta el [script de carga](dataBase/scripts/01-seed.js). La muestra de 2013 contiene **69 equipos y 62 partes**. Cada parte conserva su propio identificador y varios trabajos pueden corresponder al mismo equipo. Una cuenta de archivo sin acceso al login identifica los registros históricos. Un volumen ya inicializado conserva sus datos al reiniciar.
 
 ## Desarrollo y pruebas
 

@@ -1,3 +1,4 @@
+import { HttpError } from "../utils/HttpError.js";
 
 
 import { Equipment } from "../models/index.js";
@@ -20,7 +21,7 @@ const create = async (data) => {
 //? LISTA DE DATOS
 
 const getAll            = async () => {
-    const equipments    = await Equipment.find({ is_active: true }); 
+    const equipments    = await Equipment.find();
     return equipments
 };
 
@@ -43,17 +44,13 @@ const getById = async (id) => {
 //? CAMBIA TODO EL DATO
 
 const update            = async (id, data) => {
-    const {center, installation, machine, component, is_active, created_at} = data;
+    const {center, installation, machine, component, created_at} = data;
     const equipment     = await Equipment.findById(id)
     if ( equipment) {
         equipment.center        = center ?? equipment.center;           
         equipment.installation  = installation ?? equipment.installation;
         equipment.machine       = machine ?? equipment.machine;
         equipment.component     = component ?? equipment.component;
-
-        const active    = Array.isArray(is_active) ? is_active.includes("true") : is_active === "true" || is_active === true;
-
-        equipment.is_active     = is_active === undefined ? equipment.is_active : active; 
         equipment.created_at    = created_at ?? equipment.created_at;
         await equipment.save();
         return equipment ;
@@ -63,7 +60,7 @@ const update            = async (id, data) => {
 };
 
 const modify        = async (id, data) => {
-    const {center, installation, machine, component, is_active, created_at} = data;
+    const {center, installation, machine, component, created_at} = data;
     const equipment = await Equipment.findById(id)
     if (!equipment) {
         return null
@@ -72,9 +69,6 @@ const modify        = async (id, data) => {
     equipment.installation  = installation ?? equipment.installation;
     equipment.machine       = machine ?? equipment.machine;
     equipment.component     = component ?? equipment.component;
-
-    const active = Array.isArray(is_active) ? is_active.includes("true") : is_active === "true" || is_active === true; 
-    equipment.is_active     = is_active === undefined ? equipment.is_active : active; 
     equipment.created_at    = created_at ?? equipment.created_at;
     await equipment.save();
     return equipment;
@@ -82,18 +76,11 @@ const modify        = async (id, data) => {
 
 //! ------------ D ( DELETE ) ---------------------------------
 
-//? BAJA DEL DATO (  no se borra, se desactiva )
+//? El borrado se habilitará al conservar los datos históricos del parte.
 
-const remove        = async (id) => {
-    const equipment = await Equipment.findById(id);  
-    if (equipment) {
-        equipment.is_active = false;         
-        await equipment.save();              
-        return equipment;
-    }
-    return null;
+const remove = async () => {
+    throw new HttpError(409, "Deletion is unavailable until historical report data is preserved");
 };
-
 
 export default {
     create,

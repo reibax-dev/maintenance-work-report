@@ -137,10 +137,10 @@ const reports = [
 ];
 
 db.equipment.createIndex({ center: 1, installation: 1, machine: 1, component: 1 }, { unique: true });
-// Los partes originales carecen de autor. Esta cuenta inactiva identifica la importación histórica.
+// Los partes originales carecen de autor. Esta cuenta de archivo identifica la importación histórica.
 const created_at = new Date();
 const archiveUser = db.users.findOneAndUpdate(
-    { username: "archivo-2013", email: "archivo-2013@example.invalid", is_active: false },
+    { username: "archivo-2013", email: "archivo-2013@example.invalid" },
     { $setOnInsert: { role: "user", password_hash: "$2b$10$H21fuuwkCPllQ8T2SpbTDO0cFtQYWfSLLENWTo3osOBqmsK6ICmhe", created_at } },
     { upsert: true, returnDocument: "after" },
 );
@@ -148,7 +148,7 @@ const archiveUser = db.users.findOneAndUpdate(
 const equipmentIds = locations.map(location => {
     const equipment = db.equipment.findOneAndUpdate(
         location,
-        { $setOnInsert: { is_active: true, created_at } },
+        { $setOnInsert: { created_at } },
         { upsert: true, returnDocument: "after" },
     );
     return equipment._id;

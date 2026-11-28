@@ -26,7 +26,7 @@ erDiagram
 
 | Documento | Campos y decisiones |
 | --- | --- |
-| Usuario | `username` y `email` obligatorios, con índices únicos. El correo se normaliza a minúsculas. `role` admite `user` y `admin`, con `user` por defecto. `is_active` permite desactivar una cuenta. El hash se excluye de las consultas ordinarias y de la respuesta JSON. |
+| Usuario | `username` y `email` obligatorios, con índices únicos. El correo se normaliza a minúsculas. `role` admite `user` y `admin`, con `user` por defecto. El hash se excluye de las consultas ordinarias y de la respuesta JSON. |
 | Equipo | `center`, `installation` y `machine` son obligatorios. `component` puede quedar vacío. Un índice único compuesto identifica la combinación completa y permite repetir el nombre de una máquina en instalaciones diferentes. |
 | Parte | `work_date`, `shift`, `responsible_group`, `had_downtime`, `cause` y `work_performed` describen la intervención. Los dos identificadores obligatorios son `equipment_id` y `created_by_user_id`. El propio `_id` identifica el parte. |
 
@@ -50,7 +50,7 @@ Al recibir `GET /api/workReport`, Express reconoce el prefijo `/api`, el router 
 
 El middleware de autenticación lee el JWT de la cabecera Bearer o de la cookie, verifica la firma y asigna la identidad a `req.user`. El middleware de administrador comprueba el rol. Existe además una función para decidir si la cuenta es autora del recurso o administradora.
 
-**Integración pendiente.** El registro público deberá recibir la contraseña, generar el hash con bcrypt y asignar `user` desde el servidor. El login deberá verificar las credenciales de una cuenta activa y emitir un JWT con caducidad. Para el primer administrador se prevé un script de configuración. Al crear un parte, el servidor deberá asignar su autor desde el token y proteger ese campo frente a cambios. Estas reglas todavía deben conectarse a las rutas de escritura.
+**Integración pendiente.** El registro público deberá recibir la contraseña, generar el hash con bcrypt y asignar `user` desde el servidor. El login deberá verificar las credenciales de una cuenta registrada y emitir un JWT con caducidad. Para el primer administrador se prevé un script de configuración. Al crear un parte, el servidor deberá asignar su autor desde el token y proteger ese campo frente a cambios. Estas reglas todavía deben conectarse a las rutas de escritura.
 
 ## 6. Rutas y respuestas
 
@@ -85,7 +85,7 @@ La comprobación de extremo a extremo incluirá dos cuentas de operario, un admi
 
 **Conservar dos trabajos sobre la misma máquina.** El histórico contiene 62 intervenciones sobre 52 equipos distintos. Deduplicar los partes por ubicación descartaba trabajos válidos. El seed identifica el equipo por su ubicación y cada intervención por su propio `_id` estable. Así puede repetirse la carga sin crear copias.
 
-**Representar la autoría histórica.** El libro de 2013 recogía el grupo responsable, pero carecía de cuentas de aplicación. Una cuenta de archivo inactiva permite mantener la referencia obligatoria y distinguir la importación de los registros futuros. La carga se comprobó en dos ejecuciones simuladas con validación de los modelos. [Script de inicialización](../dataBase/scripts/01-seed.js)
+**Representar la autoría histórica.** El libro de 2013 recogía el grupo responsable, pero carecía de cuentas de aplicación. Una cuenta de archivo sin acceso al login permite mantener la referencia obligatoria y distinguir la importación de los registros futuros. La carga se comprobó en dos ejecuciones simuladas con validación de los modelos. [Script de inicialización](../dataBase/scripts/01-seed.js)
 
 ## 9. Mejoras futuras
 

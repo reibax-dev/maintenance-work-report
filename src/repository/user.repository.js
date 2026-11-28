@@ -1,3 +1,4 @@
+import { HttpError } from "../utils/HttpError.js";
 
 
 import { User } from "../models/index.js";
@@ -35,16 +36,13 @@ const getById = async (id) => {
 //? CAMBIA TODO EL DATO
 
 const update    = async (id, data) => {
-    const {username, email, password_hash, role, is_active, created_at} = data;
+    const {username, email, password_hash, role, created_at} = data;
     const user  = await User.findById(id)
     if ( user) {
         user.username       = username ?? user.username; 
         user.email          = email ?? user.email;
         user.password_hash  = password_hash ?? user.password_hash;
         user.role           = role ?? user.role;
-
-        const active = Array.isArray(is_active) ? is_active.includes("true") : is_active === "true" || is_active === true; 
-        user.is_active      = is_active === undefined ? user.is_active : active; 
         user.created_at     = created_at ?? user.created_at;
         await user.save();
         return user ;
@@ -54,7 +52,7 @@ const update    = async (id, data) => {
 };
 
 const modify    = async (id, data) => {
-    const {username, email, password_hash, role, is_active, created_at} = data;
+    const {username, email, password_hash, role, created_at} = data;
     const user  = await User.findById(id)
     if (!user) {
         return null
@@ -63,9 +61,6 @@ const modify    = async (id, data) => {
     user.email          = email ?? user.email;
     user.password_hash  = password_hash ?? user.password_hash;
     user.role           = role ?? user.role;
-
-    const active = Array.isArray(is_active) ? is_active.includes("true") : is_active === "true" || is_active === true;
-    user.is_active      = is_active === undefined ? user.is_active : active; 
     user.created_at     = created_at ?? user.created_at;
     await user.save();
     return user;
@@ -73,18 +68,11 @@ const modify    = async (id, data) => {
 
 //! ------------ D ( DELETE ) ---------------------------------
 
-//? BAJA DEL DATO ( no se borra, se desactiva )
+//? El borrado se habilitará al conservar los datos históricos del parte.
 
-const remove    = async (id) => {
-    const user  = await User.findById(id); 
-    if  (user ) {  
-        user.is_active = false;         
-        await user.save();              
-        return user;
-    }
-    return null;
+const remove = async () => {
+    throw new HttpError(409, "Deletion is unavailable until historical report data is preserved");
 };
-
 
 const getByEmailForLogin = (email) => User.findOne({ email: email.trim().toLowerCase() }).select("+password_hash");
 

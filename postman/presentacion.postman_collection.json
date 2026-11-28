@@ -2,7 +2,7 @@
   "info": {
     "name": "Presentación · Partes de mantenimiento",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Selecciona el entorno de presentación. Introduce las credenciales de un operario activo y ejecuta las peticiones en orden. Cada ejecución crea un parte con el primer equipo del catálogo."
+    "description": "Selecciona el entorno de presentación. Introduce las credenciales de un operario registrado y ejecuta las peticiones en orden. Cada ejecución crea un parte con el primer equipo del catálogo."
   },
   "item": [
     {
@@ -58,7 +58,7 @@
       }
     },
     {
-      "name": "2. Seleccionar equipo activo",
+      "name": "2. Seleccionar equipo",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/equipment",
@@ -82,7 +82,7 @@
               "pm.environment.unset(\"demoEquipoId\");",
               "if (pm.response.code === 200) {",
               "  const equipos = pm.response.json().data;",
-              "  pm.test(\"Hay equipos activos\", () => pm.expect(equipos).to.be.an(\"array\").that.is.not.empty);",
+              "  pm.test(\"Hay equipos\", () => pm.expect(equipos).to.be.an(\"array\").that.is.not.empty);",
               "  if (equipos.length) pm.environment.set(\"demoEquipoId\", equipos[0]._id);",
               "}"
             ]

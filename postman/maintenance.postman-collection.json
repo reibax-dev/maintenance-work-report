@@ -2,7 +2,7 @@
   "info": {
     "name": "Partes de mantenimiento",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "API local. Ejecuta las carpetas en orden. Usa una base de desarrollo y una cuenta admin existente. Define adminEmail, adminPassword y password en un entorno local. Cada ejecución completa registra dos operarios nuevos y deja un equipo de prueba inactivo. Los tokens se guardan durante el flujo. La prueba de cookie de sesión usa el mismo host en todas las peticiones."
+    "description": "API local. Ejecuta las carpetas en orden. Usa una base de desarrollo y una cuenta admin existente. Define adminEmail, adminPassword y password en un entorno local. Cada ejecución completa registra dos operarios nuevos y deja un equipo de prueba. Los tokens se guardan durante el flujo. La prueba de cookie de sesión usa el mismo host en todas las peticiones."
   },
   "variable": [
     {
@@ -830,7 +830,7 @@
           }
         },
         {
-          "name": "Desactivar equipo de prueba",
+          "name": "Borrado de equipo pendiente (409)",
           "request": {
             "method": "DELETE",
             "url": "{{baseUrl}}/equipment/{{equipmentId}}",
@@ -850,7 +850,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
                 ]
               }
             }
