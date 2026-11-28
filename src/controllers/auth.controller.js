@@ -13,7 +13,7 @@ const TOKEN_COOKIE_OPTIONS = {
 const TOKEN_DURATION_MS = 24 * 60 * 60 * 1000; // 24 horas, igual que el token
 
 /**
- * Registra un usuario nuevo. POST /api/auth/register
+ * Registra un usuario nuevo. POST /api/auth.router/register
  *
  * Cifra la contraseña con bcrypt y fuerza el rol "user" (nadie puede registrarse como admin).
  *
@@ -40,7 +40,7 @@ const register = async (req, res) => {
 };
 
 /**
- * Inicia sesión. POST /api/auth/login
+ * Inicia sesión. POST /api/auth.router/login
  *
  * El token lleva { _id, role, username } y caduca en 24 horas. Se entrega de DOS formas,
  * para que el cliente use la que prefiera:
@@ -55,7 +55,7 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   const { username, password } = req.body ?? {};
 
-  // Si no son texto, alguien podría enviar { "email": { "$ne": null } } (inyección NoSQL)
+  // Si no son texto, alguien podría enviar { "username": { "$ne": null } } (inyección NoSQL)
   if (typeof username !== "string" || !username.trim() || typeof password !== "string") {
     throw new HttpError(400, "El nombre de usuario y la contraseña son obligatorios");
   }
@@ -78,7 +78,7 @@ const login = async (req, res) => {
 };
 
 /**
- * Cierra la sesión borrando la cookie del token. POST /api/auth/logout
+ * Cierra la sesión borrando la cookie del token. POST /api/auth.router/logout
  *
  * Hace falta porque el frontend no puede borrar una cookie httpOnly: tiene que pedírselo al servidor.
  * (Con el token en la cabecera, cerrar sesión es simplemente que el frontend olvide el token.)
@@ -92,7 +92,7 @@ const logout = (req, res) => {
 };
 
 /**
- * Devuelve el usuario que ha hecho login. GET /api/auth/me
+ * Devuelve el usuario que ha hecho login. GET /api/auth.router/me
  *
  * @param {Object} req - req.user lo ha rellenado isAuthenticated
  * @param {Object} res - 200 con el usuario, buscado en la base de datos

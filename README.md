@@ -1,49 +1,77 @@
 # Maintenance Work Report
 
-API de partes de mantenimiento eléctrico de una acería. Permite consultar qué intervención se hizo, en qué turno, sobre qué equipo y si hubo una parada. Proyecto individual de backend de The Bridge, escrito en JavaScript con Express y MongoDB.
+API de partes de mantenimiento eléctrico de una acería, desarrollada con Node.js, Express, MongoDB y Mongoose. Registra intervenciones por equipo, fecha, turno y grupo responsable. Hay dos roles: `user` y `admin`.
 
-**Para explorarla:** arranca los contenedores y consulta el catálogo. **Para entender el diseño:** lee la [memoria técnica](docs/memory.md), que explica el modelo de datos, los permisos y las pruebas pendientes.
+La [memoria técnica](docs/memory.md) explica el modelo de datos, la arquitectura, los permisos y las decisiones del proyecto. Los cambios recientes están registrados en [cambios-permisos.md](docs/cambios-permisos.md).
 
-## Puesta en marcha con Docker
+## Requisitos
 
-Desde la raíz del repositorio, con Docker y Docker Compose disponibles, prepara tu configuración local.
+- Node.js y npm para ejecutar la API directamente o sus tests.
+- Docker y Docker Compose para ejecutar la API y MongoDB juntos.
+
+## Arranque con Docker
+
+Desde la raíz del repositorio:
 
 ```bash
 cp .env.example .env
 ```
 
-Completa los valores en `.env`. Esta combinación sirve para ejecutar la API y MongoDB juntos con Compose.
-
-| Variable | Uso en desarrollo |
-| --- | --- |
-| `APP_HOST`, `APP_PORT` | Nombre del contenedor de la API y puerto publicado en tu ordenador. Por ejemplo, `maintenance-api` y `3004`. |
-| `MONGO_HOST`, `MONGO_PORT` | Usa `mongo` y `27017` para que la API encuentre la base dentro de Docker. |
-| `MONGO_DB`, `MONGO_AUTH_SOURCE` | Base de la aplicación, por ejemplo `maintenance_db`, y base de autenticación `admin`. |
-| `MONGO_USER`, `MONGO_PASSWORD` | Credenciales locales con las que se inicializa MongoDB en el primer arranque. |
-| `JWT_SECRET`, `FRONTEND_URL` | Clave privada para verificar tokens y origen permitido para el frontend, por ejemplo `http://localhost:5173`. |
+Antes de arrancar, edita `.env` y establece **`MONGO_HOST=mongo`**. El valor `localhost` del ejemplo sirve cuando Node se ejecuta en tu ordenador, pero dentro del contenedor de la API debe usarse el nombre del servicio de MongoDB. Revisa también `APP_PORT` (puerto publicado, `3004` en el ejemplo), `MONGO_PORT` (`27017`), `MONGO_DB`, `MONGO_USER`, `MONGO_PASSWORD`, `MONGO_AUTH_SOURCE` (`admin`), `JWT_SECRET` y `FRONTEND_URL`. Los valores de `.env.example` son solo para desarrollo local; usa credenciales y secreto propios fuera de una demo.
 
 ```bash
 docker compose up --build -d
 docker compose ps
-curl http://localhost:3004/api/equipment
 ```
 
-Con el puerto del ejemplo, la última petición devuelve un objeto JSON con el catálogo en `data`. Para ver las intervenciones y los datos del equipo asociado, consulta `GET /api/workReport`. Para detener los servicios y conservar el volumen, ejecuta `docker compose down`.
+La API estará en `http://localhost:3004/api` si mantuviste `APP_PORT=3004`. **Equipos y partes requieren autenticación**; una petición sin token recibe `401`.
 
-## Datos para la primera consulta
+### Primera consulta con `curl`
 
-Al inicializar un volumen vacío, MongoDB ejecuta el [script de carga](dataBase/scripts/01-seed.js). La muestra de 2013 contiene **69 equipos y 62 partes**. Cada parte conserva su propio identificador y varios trabajos pueden corresponder al mismo equipo. Una cuenta de archivo sin acceso al login identifica los registros históricos. Un volumen ya inicializado conserva sus datos al reiniciar.
+En una base nueva, el seed crea la cuenta de demostración `admin` con contraseña inicial `administrador`. Inicia sesión:
 
-## Desarrollo y pruebas
+```bash
+curl -X POST http://localhost:3004/api/auth.router/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"administrador"}'
+```
 
-Para trabajar con Node en tu ordenador, instala las dependencias con `npm ci`. Puedes levantar solo la base con `docker compose up -d mongo`. En macOS, arranca la API con `MONGO_HOST=127.0.0.1 npm run dev` y consulta `http://localhost:3000/api/equipment`. Express escucha en el puerto 3000 cuando se ejecuta directamente.
+Copia el valor de `data.token` de la respuesta. Después ejecuta:
 
-| Comando | Para qué sirve |
+```bash
+TOKEN='<pega-aqui-el-token>'
+curl http://localhost:3004/api/equipment -H "Authorization: Bearer $TOKEN"
+curl http://localhost:3004/api/workReport -H "Authorization: Bearer $TOKEN"
+```
+
+La primera petición devuelve el catálogo en `{ "data": [...] }`; la segunda, los partes con sus referencias de equipo y autor. En una base ya inicializada, el seed no se vuelve a ejecutar y la cuenta admin debe existir previamente. Para detener los servicios conservando los datos: `docker compose down`.
+
+## Registro y roles
+
+Una persona nueva se registra con `username`, `email`, `password` y `passwordRepeat` en `POST /api/auth.router/register`. El servidor cifra la contraseña con bcrypt y asigna siempre el rol `user`. El login usa **nombre de usuario y contraseña**, no email, y devuelve un JWT válido durante 24 horas. El administrador inicial se crea en el [seed](dataBase/scripts/01-seed.js); no puede obtenerse el rol `admin` mediante el registro público.
+
+Una cuenta autenticada puede consultar equipos y partes, crear partes y modificar o borrar los suyos. Un admin también puede crear y editar equipos, modificar cualquier parte y listar o borrar usuarios. El borrado de equipos está bloqueado con `409` hasta conservar su ubicación histórica en los partes.
+
+## Ejecución directa y tests
+
+```bash
+npm ci
+docker compose up -d mongo
+MONGO_HOST=127.0.0.1 npm run dev
+```
+
+Con Node en tu ordenador, la API escucha en `http://localhost:3000/api` y MongoDB debe ser accesible en `127.0.0.1:27017`. La variable `APP_PORT` indica el puerto publicado por Docker y no cambia el puerto interno de Express. Para `curl` o Postman en este modo, usa el puerto `3000` en lugar de `3004`.
+
+| Comando | Uso |
 | --- | --- |
-| `npm start` | Arrancar la API con Node. |
-| `npm run dev` | Reiniciarla al guardar cambios. |
-| `npm test` | Ejecutar Vitest una vez. |
-| `npm run test:watch` | Mantener Vitest en observación durante el desarrollo. |
-| `npm run docs` | Generar documentación a partir de los comentarios JSDoc. |
+| `npm start` | Arranca la API con Node. |
+| `npm run dev` | Reinicia la API al cambiar archivos. |
+| `npm test` | Ejecuta los tests unitarios con Vitest, sin MongoDB. |
+| `npm run test:watch` | Mantiene Vitest en observación. |
+| `npm run docs` | Genera JSDoc del código; no habilita una ruta `/docs`. |
 
-**Estado de la entrega.** Los routers de equipos y partes están montados. Quedan pendientes el registro y el login operativos, la aplicación de los permisos a las rutas y los cuatro tests unitarios. Actualmente Vitest termina indicando que no encuentra archivos de prueba.
+En la última revisión pasaron **49 tests en 10 archivos**. Para una comprobación manual con Postman, importa la [colección general](postman/maintenance.postman-collection.json) o la [colección de presentación](postman/presentacion.postman_collection.json) junto con su [entorno](postman/presentacion.postman_environment.json). Ambas usan `http://localhost:3004/api` por defecto; cambia `baseUrl` a `http://localhost:3000/api` si arrancas con `npm start`.
+
+## Datos iniciales
+
+MongoDB ejecuta [dataBase/scripts/01-seed.js](dataBase/scripts/01-seed.js) solo al inicializar un volumen vacío. Carga **69 equipos y 62 partes** de la muestra de 2013, una cuenta de archivo que no puede iniciar sesión y el administrador de demostración. Cada parte tiene su propio identificador; varios partes pueden referirse al mismo equipo. No borres el volumen para repetir el seed si quieres conservar tus datos.

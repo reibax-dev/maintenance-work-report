@@ -121,3 +121,14 @@ No cambia el modelo ni los partes ya guardados. La comprobación evita nuevas re
 - `src/index.js`: el mensaje indica `/api`, el puerto interno `3000` y el puerto publicado por Docker (`APP_PORT`). Se quitó el comentario que anunciaba la documentación interactiva como disponible.
 - No se han cambiado las rutas ni se ha activado Swagger. En ejecución directa con `npm start`, la API escucha en `localhost:3000`; con Docker se accede por el puerto configurado en `APP_PORT`.
 - Para revertir, restaurar el texto anterior del `console.log` y el comentario retirado. No hay datos de MongoDB afectados.
+
+## Actualización del README y la memoria (28 de noviembre de 2026)
+
+**Solicitud aprobada:** corregir los puntos 2 y 3 de la revisión: documentación desactualizada y ejemplo de consulta sin autenticación. No se han cambiado rutas, modelos ni datos de MongoDB; no se ha hecho ningún commit.
+
+- `README.md`: describe el registro, login con `username`, roles, arranque con Docker o Node, tests, Postman y datos del seed. El ejemplo de `curl` hace login, copia `data.token` y lo envía como Bearer antes de consultar equipos y partes. Indica que al usar Docker hay que poner `MONGO_HOST=mongo` en `.env`, mientras que Node ejecutado en el Mac usa `127.0.0.1`. Advierte que el seed solo corre con un volumen vacío y que `/docs` no está activo.
+- `docs/memory.md`: actualiza los nueve apartados obligatorios del bootcamp con el modelo, referencias y datos embebidos, arquitectura real sin carpeta `services`, permisos, tabla completa de endpoints y códigos, 49 tests unitarios, comprobación manual con MongoDB y límites del histórico de equipos y del borrado concurrente de usuarios.
+- `src/controllers/auth.controller.js` y `src/routes/api/auth.router.js`: se corrigen las rutas indicadas en JSDoc, el ejemplo del identificador de login y una referencia a un archivo Swagger inexistente. No cambia el comportamiento de la API.
+- La ruta real de autenticación se documenta como `/api/auth.router`, no `/api/auth`. `DELETE /api/equipment/:id` figura como bloqueada con `409`.
+
+Para revertir este bloque, restaurar selectivamente las versiones anteriores de `README.md`, `docs/memory.md` y los comentarios de `src/controllers/auth.controller.js` y `src/routes/api/auth.router.js`, y retirar solo esta sección. No hay cambios de base de datos que revertir.
