@@ -2,7 +2,24 @@
 
 En una fábrica, un mismo equipo puede recibir varias intervenciones en distintos turnos. Esta API permite registrar cada trabajo como un parte independiente y consultar el catálogo de equipos y el historial de intervenciones.
 
-[Guía de arranque](../README.md) · 
+[Guía de arranque](../README.md)
+
+## Índice
+
+1. Descripción de la API
+2. Por qué MongoDB
+3. Modelo de datos
+4. Arquitectura
+5. Seguridad
+6. Endpoints
+7. Testing
+8. Documentación de la API y del código
+9. Entorno con Docker
+10. Retos y soluciones
+11. Mejoras futuras
+12. Anexo: correspondencia con los requisitos
+
+---
 
 ## 1. Descripción de la API
 
@@ -53,17 +70,17 @@ Una petición a `GET /api/workReport` pasa por el router principal, el router de
 | `dataBase/scripts/` | Cargar datos iniciales cuando MongoDB crea un volumen vacío. |
 | `dataBase/migrations/` | Completar datos históricos de partes ya existentes sin recrear la base. |
 
-La lógica de negocio se encuentra principalmente en `src/repository/` y `src/utils/`; este proyecto no tiene una carpeta `services/` independiente.
+La lógica de negocio se encuentra principalmente en `src/repository/` y `src/utils/`; .
 
-## 5. Seguridad y roles
+## 5. Seguridad
 
 `POST /api/auth.router/register` recibe `username`, `email`, `password` y `passwordRepeat`. Comprueba que las contraseñas coincidan y tengan al menos ocho caracteres, genera un hash bcrypt y fuerza `role: "user"`. El registro público no permite crear administradores. El seed crea una cuenta admin de demostración al inicializar una base nueva.
 
 `POST /api/auth.router/login` pide **username y contraseña**. Tras verificar bcrypt entrega un JWT de 24 horas en `data.token` y en una cookie `httpOnly`. El middleware acepta `Authorization: Bearer <token>` o esa cookie, verifica la firma y busca la cuenta actual en MongoDB. Si fue borrada, devuelve `401`; toma el rol vigente de la cuenta, de modo que un cambio de rol no depende del rol antiguo del token.
 
-Equipos y partes requieren autenticación. Solo un admin crea, edita o borra equipos y lista o borra usuarios. Un usuario puede crear partes y solo él o un admin pueden modificar o borrar los suyos. El autor, `author_username` y `equipment_location` se toman del servidor; no pueden elegirse ni cambiarse desde el body. El borrado de usuarios o equipos conserva los partes, pero la referencia poblada correspondiente queda en `null` tras eliminar la entidad. La cuenta de archivo de 2013 no puede iniciar sesión.
+Equipos y partes requieren autenticación. Cualquier cuenta autenticada puede crear equipos y partes. Solo un admin puede editar o borrar equipos y listar o borrar usuarios. Un usuario solo puede modificar o borrar sus propios partes; un admin puede hacerlo con todos. Los equipos no tienen un campo de propietario, por lo que crear un equipo no concede permiso para editarlo o borrarlo. El autor, `author_username` y `equipment_location` del parte se toman del servidor; no pueden elegirse ni cambiarse desde el body. El borrado de usuarios o equipos conserva los partes, pero la referencia poblada correspondiente queda en `null` tras eliminar la entidad. La cuenta de archivo de 2013 no puede iniciar sesión.
 
-## 6. Endpoints y respuestas
+## 6. Endpoints
 
 El prefijo real de autenticación es **`/api/auth.router`**. `A` significa cualquier cuenta autenticada.
 
@@ -75,10 +92,10 @@ El prefijo real de autenticación es **`/api/auth.router`**. `A` significa cualq
 | `GET /api/auth.router/me` | A | `200`, usuario actual. |
 | `GET /api/equipment` | A | `200`, lista de equipos. |
 | `GET /api/equipment/:id` | A | `200`, equipo. |
-| `POST /api/equipment` | Admin | `201`, equipo creado. |
+| `POST /api/equipment` | A | `201`, equipo creado. |
 | `PUT /api/equipment/:id`, `PATCH /api/equipment/:id` | Admin | `200`, equipo editado. |
 | `DELETE /api/equipment/:id` | Admin | `200`, equipo borrado; partes y ubicación histórica conservados. |
-| `GET /api/workReport` | A | `200`, lista de partes. |
+| `GET /api/workReport` | A | `200`, lista de partes por fecha de trabajo, de la más reciente a la más antigua. |
 | `GET /api/workReport/:id` | A | `200`, parte. |
 | `POST /api/workReport` | A | `201`, parte creado. |
 | `PUT /api/workReport/:id`, `PATCH /api/workReport/:id` | Autor o admin | `200`, parte editado. |
@@ -90,11 +107,44 @@ El manejador de errores central convierte ID de ruta inválido y validación Mon
 
 ## 7. Testing
 
-`npm test` ejecuta los archivos `test/**/*.test.js` con Vitest **sin conectarse a MongoDB**; `npm run test:watch` los observa mientras se edita. En la última revisión pasaron 54 tests en 11 archivos. Se prueban el middleware de autenticación y de admin con `req`, `res` y `next` simulados; la función propia `isOwnerOrAdmin`; turnos válidos e inválidos; manejo de errores; login, logout; autoría y borrado de usuarios; validación de referencias a equipos; y conservación de ubicación histórica antes del borrado. Las consultas necesarias se sustituyen con mocks. Estas pruebas cubren el mínimo del bootcamp de cuatro tests unitarios sin base de datos, incluidos autorización y lógica propia.
+`npm test` ejecuta los archivos `test/**/*.test.js` con Vitest **sin conectarse a MongoDB**; `npm run test:watch` los observa mientras se edita. En la última revisión pasaron 60 tests en 13 archivos. Se prueban el middleware de autenticación y de admin con `req`, `res` y `next` simulados; la función propia `isOwnerOrAdmin`; turnos válidos e inválidos; manejo de errores; login, logout; autoría y borrado de usuarios; validación de referencias a equipos; y conservación de ubicación histórica antes del borrado. Las consultas necesarias se sustituyen con mocks. Estas pruebas cubren el mínimo del bootcamp de cuatro tests unitarios sin base de datos, incluidos autorización y lógica propia.
 
-También se hizo una comprobación manual contra MongoDB: registro y login de dos usuarios y el admin, permisos `401/403`, creación y lectura de parte, borrado del equipo y del autor por admin, conservación de `equipment_location` y `author_username`, y rechazo del token del usuario borrado. Se limpiaron las cuentas, el equipo y el parte temporales. El resultado está detallado en [cambios-permisos.md](cambios-permisos.md). Las colecciones exportadas de [Postman](../postman/) permiten repetir la demostración; no se ejecutaron con el runner de Postman durante esa comprobación.
+También se hizo una comprobación manual contra MongoDB: registro y login de dos usuarios y el admin, permisos `401/403`, creación y lectura de parte, borrado del equipo y del autor por admin, conservación de `equipment_location` y `author_username`, y rechazo del token del usuario borrado. Se limpiaron las cuentas, el equipo y el parte temporales. Las colecciones exportadas de [Postman](../postman/) permiten repetir la demostración; no se ejecutaron con el runner de Postman durante esa comprobación.
 
-## 8. Retos y soluciones
+## 8. Documentación de la API y del código
+
+### 8.1. Swagger (OpenAPI)
+
+La ruta `/docs` no está activa. Las dependencias de Swagger están instaladas, pero la documentación interactiva queda como mejora futura.
+
+### 8.2. JSDoc
+
+El proyecto está escrito en **JavaScript**, con módulos ESM y archivos `.js`. Los comentarios JSDoc describen responsabilidades, parámetros y comportamientos. `npm run docs` genera la documentación HTML en `jsdoc/` a partir de `src/`, según `jsdoc.json`.
+
+### 8.3. Postman
+
+La carpeta [postman/](../postman/) contiene una colección general de permisos e histórico y otra de presentación con su entorno. Los scripts guardan tokens e identificadores para encadenar peticiones. Selecciona `baseUrl` según ejecutes con Docker (`http://localhost:3004/api`) o directamente con Node (`http://localhost:3000/api`).
+
+## 9. Entorno con Docker
+
+### 9.1. Servicios
+
+| Servicio | Función | Puerto |
+|---|---|---|
+| `app` | API JavaScript con Node y Express | `APP_PORT` del host, hacia `3000` interno |
+| `mongo` | MongoDB 8 y volumen persistente `mongo_data` | `MONGO_PORT`, normalmente `27017` |
+
+Mongo Express está comentado en Compose. La API espera al healthcheck de MongoDB. El volumen conserva los datos al ejecutar `docker compose down`.
+
+### 9.2. Conexión
+
+`src/config/env.js` carga las variables y comprueba las obligatorias. `src/config/db.js` codifica las credenciales en la URI y conecta Mongoose antes de abrir el servidor. Dentro de Docker se usa `MONGO_HOST=mongo`; desde el ordenador, `127.0.0.1` con el puerto publicado.
+
+### 9.3. Datos iniciales (seed)
+
+`dataBase/scripts/01-seed.js` se ejecuta al inicializar un volumen vacío. Carga 69 equipos, 62 partes, una cuenta de archivo sin acceso y el administrador de demostración (`admin`, contraseña `administrador`, correo `admin@reibax.com`). Las contraseñas del seed están almacenadas como hashes. Reiniciar un volumen existente no repite la carga.
+
+## 10. Retos y soluciones
 
 **Varias intervenciones en la misma máquina.** No se deduplican partes por equipo: cada trabajo tiene su propio `_id`. El seed identifica el equipo por su ubicación y cada parte por su ID estable, evitando copias al reejecutar el script manualmente.
 
@@ -102,10 +152,31 @@ También se hizo una comprobación manual contra MongoDB: registro y login de do
 
 **Integridad de la referencia a equipo.** Un `ObjectId` puede tener formato correcto sin señalar ningún documento. El repositorio comprueba la existencia del equipo antes de guardar un parte nuevo o cambiar su referencia.
 
-**Histórico de equipos.** Los partes nuevos y el seed guardan una copia de la ubicación. Para una base ya existente, `npm run db:backfill-equipment-location -- --dry-run` informa de cuántos partes faltan y `npm run db:backfill-equipment-location` los completa. Antes de borrar un equipo, el repositorio completa las copias que todavía falten y verifica que ninguna quede vacía. La migración de la base local completó 62 partes y una segunda ejecución no encontró pendientes.
+**Histórico de equipos.** Los partes nuevos y el seed guardan una copia de la ubicación. Para una base ya existente, `npm run db:backfill-equipment-location -- --dry-run` informa de cuántos partes faltan y `npm run db:backfill-equipment-location` los completa. Antes de borrar un equipo, el repositorio completa las copias que todavía falten y verifica que ninguna quede vacía.
 
-## 9. Mejoras futuras
+## 11. Mejoras futuras
 
-- Filtrar partes por equipo, turno o fecha; ordenar y paginar los resultados.
+- Filtrar partes por equipo, turno o fecha; añadir ordenación configurable y paginación.
 - Publicar un contrato OpenAPI y una página Swagger. La ruta `/docs` no está activa.
 - Reducir la posibilidad de una carrera entre la creación de un parte y el borrado simultáneo de su autor o equipo. En un despliegue concurrente, se necesitaría coordinar ambas operaciones.
+
+## 12. Anexo: correspondencia con los requisitos
+
+| Requisito | Dónde se cumple |
+|---|---|
+| Instalación, entorno, arranque y tests | `README.md` y `.env.example` |
+| Memoria técnica | Este documento |
+| Mongoose y validaciones | `src/models/` |
+| Tres entidades y al menos dos colecciones | Usuarios, equipos y partes: tres colecciones |
+| Referencias y datos embebidos | IDs con `populate()` y `equipment_location` |
+| Registro, bcrypt y JWT | `auth.controller.js` |
+| Roles y rutas admin | `auth.middleware.js` y routers |
+| Modificación de recursos propios | `isOwnerOrAdmin` para partes; equipos editables solo por admin |
+| Tres endpoints y dos de escritura | CRUD de equipos y partes |
+| Separación de capas | Rutas, controladores, repositorios y modelos |
+| Estados HTTP y errores centralizados | `error.middleware.js` |
+| Cuatro tests sin base de datos | Suite Vitest en `test/`, autorización y lógica propia |
+| Recomendado: Postman y JSDoc | `postman/`, comentarios y `npm run docs` |
+| Recomendado: filtrado | Pendiente |
+| Bonus: ordenación | Partes por `work_date` descendente |
+| Bonus: Swagger y paginación | Pendientes |

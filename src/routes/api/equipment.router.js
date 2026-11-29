@@ -18,7 +18,7 @@ router.use(isAuthenticated);
 
 //? CREAR DATO
 
-router.post("/", isAdmin, equipmentApiController.create);
+router.post("/", equipmentApiController.create);
 
 //! ----------- R ( READ ) ----------------------------------
 

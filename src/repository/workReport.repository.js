@@ -67,6 +67,7 @@ const create = async (data, user) => {
 
 const getAll = async () => {
     return WorkReports.find()
+        .sort({ work_date: -1, created_at: -1, _id: -1 })
         .populate("equipment_id", "center installation machine component")
         .populate("created_by_user_id", "username");
 };
